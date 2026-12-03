@@ -1,0 +1,55 @@
+{
+  "ID": "PY-DATA-STORAGE",
+  "SPEC": "python.securityflow.DataAtRest",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据存储机密性、口令不可逆保护和完整性项目基线",
+  "IMPORTS": [
+    "^(builtins|io|pathlib|os|mmap|json|yaml|pickle|csv|configparser)(\\.|$)",
+    "^(socket|ssl|requests|httpx|aiohttp|urllib|urllib3|websockets|flask|django|fastapi|starlette|grpc|kafka|pika)(\\.|$)",
+    "^(sqlite3|sqlalchemy|django\\.db|pymysql|mysql|psycopg|psycopg2|asyncpg|redis|pymongo|motor)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)",
+    "^logging(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|phone|credential|密钥|口令|身份证)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)socket.*(recv|recvfrom|recvmsg)|SSLObject.*read|SSLSocket.*recv|Response.*(json|iter_content|iter_lines)|ClientResponse.*(read|text|json)|WebSocket.*recv|request.*(get_json|json|body|form)|ConsumerRecord.*value|basic_get|(response|resp|request|message)\\.(text|content|raw|body|data|form|json|GET|POST|value)|\\.(recv|recvfrom|recvmsg)\\s*\\(",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)builtins.*open|open.*(read|readline|readlines)|Path.*(read_text|read_bytes|open)|FileIO.*read|TextIO.*read|BufferedReader.*read|json.*load|yaml.*(safe_load|load)|pickle.*load|csv.*reader|configparser.*get|mmap.*read|os.*read|read_text|read_bytes|readline|readlines|json\\.load|safe_load|pickle\\.load",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)cursor.*(fetchone|fetchmany|fetchall)|Result.*(fetchone|fetchmany|fetchall|first|one|one_or_none|all|scalar|scalar_one|scalars)|Session.*(get|execute|scalars)|Query.*(first|one|one_or_none|all)|objects.*(get|filter|all|values|values_list|first)|redis.*(get|mget|hget|hmget)|pymongo.*(find|find_one)|Collection.*(find|find_one)|asyncpg.*(fetch|fetchrow|fetchval)",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(encrypt|encrypt_and_digest|Fernet.*encrypt|bcrypt.*hash|argon2.*hash|make_password|pbkdf2|scrypt)",
+        "argument": 0,
+        "ensures": "encryptedOrHashed"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(session.*(add|commit)|objects.*(create|update)|\\.save|cursor.*execute|sqlite3.*execute|redis.*set|Path.*write|write_bytes|write_text|logging.*(info|debug|warning|error))",
+        "argument": 0,
+        "requires": [
+          "encryptedOrHashed"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文写入存储",
+        "message": "未证明敏感数据写入数据库、文件、缓存或日志前经过加密/口令哈希"
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感业务字段使用AEAD/KMS加密；口令使用Argon2、bcrypt、scrypt或PBKDF2；禁止敏感日志。"
+}

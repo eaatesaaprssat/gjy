@@ -1,0 +1,76 @@
+SPEC cn.hutool.crypto.asymmetric.SM2
+
+OBJECTS
+	java.lang.String privateKeyHex;
+	java.lang.String publicKeyHex;
+	java.lang.String publicKeyXHex;
+	java.lang.String publicKeyYHex;
+	byte[] privateKeyBytes;
+	byte[] publicKeyBytes;
+	byte[] publicKeyXBytes;
+	byte[] publicKeyYBytes;
+	java.security.PrivateKey privateKey;
+	java.security.PublicKey publicKey;
+	org.bouncycastle.crypto.params.ECPrivateKeyParameters privateParams;
+	org.bouncycastle.crypto.params.ECPublicKeyParameters publicParams;
+	org.bouncycastle.crypto.Digest digest;
+	org.bouncycastle.crypto.signers.DSAEncoding encoding;
+	org.bouncycastle.crypto.engines.SM2Engine.Mode sm2Mode;
+	byte[] id;
+	byte[] input;
+	byte[] signature;
+	byte[] result;
+	boolean verified;
+
+FORBIDDEN
+	usePlainEncoding();
+
+EVENTS
+	c1: SM2();
+	c2: SM2(privateKeyHex, publicKeyHex);
+	c3: SM2(privateKeyBytes, publicKeyBytes);
+	c4: SM2(privateKey, publicKey);
+	c5: SM2(privateParams, publicParams);
+	c6: SM2(privateKeyHex, publicKeyXHex, publicKeyYHex);
+	c7: SM2(privateKeyBytes, publicKeyXBytes, publicKeyYBytes);
+	Con := c1 | c2 | c3 | c4 | c5 | c6 | c7;
+	k1: setPrivateKey(privateKey);
+	k2: setPublicKey(publicKey);
+	k3: setPrivateKeyParams(privateParams);
+	k4: setPublicKeyParams(publicParams);
+	SetKey := k1 | k2 | k3 | k4;
+	g1: initKeys();
+	Generate := g1;
+	cfg1: setDigest(digest);
+	cfg2: setEncoding(encoding);
+	cfg3: setMode(sm2Mode);
+	Config := cfg1 | cfg2 | cfg3;
+	e1: result = encrypt(input);
+	Encrypt := e1;
+	d1: result = decrypt(input);
+	Decrypt := d1;
+	s1: signature = sign(input);
+	s2: signature = sign(input, id);
+	Sign := s1 | s2;
+	v1: verified = verify(input, signature);
+	v2: verified = verify(input, signature, id);
+	Verify := v1 | v2;
+	Use := Encrypt | Decrypt | Sign | Verify;
+
+ORDER
+	Con, (Generate | SetKey | Config)*, Use+
+
+CONSTRAINTS
+	callTo[cfg1] => instanceOf[digest, org.bouncycastle.crypto.digests.SM3Digest];
+	callTo[cfg2] => instanceOf[encoding, org.bouncycastle.crypto.signers.StandardDSAEncoding];
+	callTo[s2] => length[id] > 0;
+	callTo[s2] => length[id] <= 8191;
+	callTo[v2] => length[id] > 0;
+	callTo[v2] => length[id] <= 8191;
+
+REQUIRES
+	noCallTo[Con] => generatedHutoolSM2[this];
+
+ENSURES
+	sm2Ciphertext[result] after Encrypt;
+	sm2Signature[signature] after Sign;

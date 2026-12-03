@@ -1,0 +1,23 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-CHACHA20-POLY1305", "SPEC": "Crypto.Cipher.ChaCha20_Poly1305", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"cipher": "ChaCha20Poly1305", "key": "bytes", "nonce": "bytes"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Cipher\\.ChaCha20_Poly1305\\.new$", "bind": "return"}], "aad": [{"method": "^update$"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}], "encryptAndDigest": [{"method": "^encrypt_and_digest$"}], "decryptAndVerify": [{"method": "^decrypt_and_verify$"}], "digest": [{"method": "^digest$"}], "verify": [{"method": "^verify$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "READY"], ["READY", "aad", "READY"], ["READY", "encryptAndDigest", "FINAL"], ["READY", "decryptAndVerify", "FINAL"], ["READY", "encrypt", "ACTIVE"], ["READY", "decrypt", "ACTIVE"], ["ACTIVE", "encrypt", "ACTIVE"], ["ACTIVE", "decrypt", "ACTIVE"], ["ACTIVE", "digest", "FINAL"], ["ACTIVE", "verify", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "keyword": "key", "allowed": [32], "message": "ChaCha20-Poly1305密钥必须为32字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "keyword": "key", "message": "ChaCha20-Poly1305密钥不得硬编码"},
+    {"event": "create", "kind": "argumentLength", "argument": 1, "keyword": "nonce", "allowMissing": true, "allowed": [8, 12, 24], "message": "显式nonce长度必须为8、12或24字节；省略时由库生成"},
+    {"event": "create", "kind": "secureSource", "argument": 1, "keyword": "nonce", "allowMissing": true, "message": "同一密钥下显式nonce不得固定或复用；省略时由库生成"},
+    {"event": "create", "kind": "pairNonReuse", "argument": 1, "keyword": "nonce", "allowMissing": true, "argumentRefs": [{"argument": 0, "keyword": "key"}, {"argument": 1, "keyword": "nonce"}], "message": "ChaCha20-Poly1305不得复用同一密钥与显式nonce组合"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "encrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "plaintext", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 encrypt 参数 plaintext 不能为 None 或缺失"},
+    {"event": "decrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "ciphertext", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 decrypt 参数 ciphertext 不能为 None 或缺失"},
+    {"event": "encryptAndDigest", "kind": "argumentNotNone", "argument": 0, "keyword": "plaintext", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 encryptAndDigest 参数 plaintext 不能为 None 或缺失"},
+    {"event": "decryptAndVerify", "kind": "argumentNotNone", "argument": 0, "keyword": "ciphertext", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 decryptAndVerify 参数 ciphertext 不能为 None 或缺失"},
+    {"event": "decryptAndVerify", "kind": "argumentNotNone", "argument": 1, "keyword": "received_mac_tag", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 decryptAndVerify 参数 received_mac_tag 不能为 None 或缺失"},
+    {"event": "verify", "kind": "argumentNotNone", "argument": 0, "keyword": "received_mac_tag", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 verify 参数 received_mac_tag 不能为 None 或缺失"},
+    {"event": "aad", "kind": "argumentNotNone", "argument": 0, "keyword": "assoc_data", "message": "Crypto.Cipher.ChaCha20_Poly1305 的 aad 参数 assoc_data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["加密必须生成tag，解密必须verify tag"], "ENSURES": ["confidentiality", "integrity"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/cipher/chacha20_poly1305.html"
+}

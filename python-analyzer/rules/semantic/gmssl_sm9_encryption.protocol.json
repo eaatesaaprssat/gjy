@@ -1,0 +1,22 @@
+{
+  "ID": "PY-SEM-GMSSL-SM9-ENC", "SPEC": "gmssl.Sm9EncMasterKey", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 41389-2022 5.2-5.4,6.2-6.3,6.5", "requirements": "加密主私钥随机生成且1<=ke<N；用户加密私钥按ID和hid=3提取；加密使用接收方ID与加密主公钥", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"master": "Sm9EncMasterKey"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm9EncMasterKey$", "bind": "return"}], "generate": [{"method": "^generate_master_key$"}], "importPrivate": [{"method": "^import_encrypted_master_key_info_pem$"}], "importPublic": [{"method": "^import_public_master_key_pem$"}], "extract": [{"method": "^extract_key$"}], "encrypt": [{"method": "^encrypt$"}], "exportPrivate": [{"method": "^export_encrypted_master_key_info_pem$"}], "exportPublic": [{"method": "^export_public_master_key_pem$"}]},
+  "ORDER": {"start": "START", "accepting": ["PRIVATE_READY", "PUBLIC_READY", "PRIVATE_USED", "PUBLIC_USED"], "transitions": [["START", "create", "EMPTY"], ["EMPTY", "generate", "PRIVATE_READY"], ["EMPTY", "importPrivate", "PRIVATE_READY"], ["EMPTY", "importPublic", "PUBLIC_READY"], ["PRIVATE_READY", "extract", "PRIVATE_USED"], ["PRIVATE_READY", "encrypt", "PRIVATE_USED"], ["PRIVATE_READY", "exportPrivate", "PRIVATE_READY"], ["PRIVATE_READY", "exportPublic", "PRIVATE_READY"], ["PUBLIC_READY", "encrypt", "PUBLIC_USED"], ["PUBLIC_READY", "exportPublic", "PUBLIC_READY"], ["PRIVATE_USED", "extract", "PRIVATE_USED"], ["PRIVATE_USED", "encrypt", "PRIVATE_USED"], ["PUBLIC_USED", "encrypt", "PUBLIC_USED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "extract", "kind": "argumentMinLength", "argument": 0, "minimum": 1, "message": "SM9用户标识不能为空"},
+    {"event": "encrypt", "kind": "argumentMinLength", "argument": 1, "minimum": 1, "message": "SM9接收方标识不能为空"},
+    {"event": "importPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导入SM9加密主私钥必须提供解密口令"},
+    {"event": "exportPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导出SM9加密主私钥必须使用口令加密保护"}
+  ],
+  "REQUIRES": [
+    {"predicate": "sm9EncMasterPublic", "arguments": ["this"], "after": "encrypt", "message": "SM9加密必须使用已生成或导入的加密主公钥"}
+  ],
+  "ENSURES": [
+    {"predicate": "sm9EncMasterPrivate", "arguments": ["this"], "after": ["generate", "importPrivate"]},
+    {"predicate": "sm9EncMasterPublic", "arguments": ["this"], "after": ["generate", "importPrivate", "importPublic"]}
+  ],
+  "NEGATES": [],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

@@ -1,0 +1,37 @@
+{
+  "ID": "PY-RSA-ARITHMETIC",
+  "SPEC": "RSA",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^(Crypto|Cryptodome)\\.PublicKey(\\.|$)"
+  ],
+  "EVENTS": {
+    "MOD_EXP": [
+      {
+        "api": "^__builtin(?:s)?\\.pow$"
+      }
+    ]
+  },
+  "RSA_COMPONENTS": {
+    "api": "^__builtin(?:s)?\\.pow$",
+    "parts": [
+      {
+        "index": 2,
+        "api": "^<operator>\\.fieldAccess$",
+        "owner": 1,
+        "argumentPatterns": {
+          "2": "e|d"
+        }
+      },
+      {
+        "index": 3,
+        "api": "^<operator>\\.fieldAccess$",
+        "owner": 1,
+        "argumentPatterns": {
+          "2": "n"
+        }
+      }
+    ],
+    "factory": "(?:Crypto|Cryptodome)[\\\\./]PublicKey.*RSA\\.(construct|import_key|importKey|generate)$"
+  }
+}

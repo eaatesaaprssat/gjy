@@ -1,0 +1,12 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-LOADED-PRIVATE", "SPEC": "cryptography.LoadedPrivateKey", "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"privateKey": "PrivateKeyTypes"},
+  "EVENTS": {"load": [{"api": ".*\\.serialization\\.load_(pem|der|ssh)_private_key$", "bind": "return"}], "sign": [{"method": "^sign$"}], "decrypt": [{"method": "^decrypt$"}], "exchange": [{"method": "^exchange$"}], "serialize": [{"method": "^private_bytes$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "load", "READY"], ["READY", "sign", "READY"], ["READY", "decrypt", "READY"], ["READY", "exchange", "READY"], ["READY", "serialize", "READY"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "load", "kind": "argumentNotNone", "argument": 1, "keyword": "password", "message": "生产环境私钥文件应使用口令加密，加载时password不应为None"},
+    {"event": "serialize", "kind": "argumentSourceAllowedContains", "argument": 2, "values": ["BestAvailableEncryption"], "message": "私钥序列化必须使用BestAvailableEncryption"}
+  ],
+  "REQUIRES": ["私钥口令不得硬编码；解密/验签失败必须终止"], "ENSURES": ["privateKeyLoaded"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/asymmetric/serialization/"
+}

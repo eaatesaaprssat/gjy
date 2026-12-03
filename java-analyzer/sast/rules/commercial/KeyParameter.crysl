@@ -1,0 +1,24 @@
+SPEC org.bouncycastle.crypto.params.KeyParameter
+
+OBJECTS
+	byte[] key;
+	int keyOffset;
+	int keyLength;
+
+EVENTS
+	c1: KeyParameter(key);
+	c2: KeyParameter(key, keyOffset, keyLength);
+	Con := c1 | c2;
+
+ORDER
+	Con
+
+CONSTRAINTS
+	callTo[c1] => length[key] >= 16;
+	callTo[c1] => length[key] <= 16;
+	keyOffset >= 0;
+	callTo[c2] => keyLength in {16};
+	callTo[c2] => length[key] >= keyOffset + keyLength;
+
+ENSURES
+	generatedGMKeyParameter[this] after Con;

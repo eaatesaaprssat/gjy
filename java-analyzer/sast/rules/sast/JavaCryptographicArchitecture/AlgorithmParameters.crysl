@@ -1,0 +1,59 @@
+SPEC java.security.AlgorithmParameters
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	java.lang.String algorithm;
+	java.security.spec.AlgorithmParameterSpec paramSpec;
+	byte[] params; 
+	java.lang.String format;
+	byte[] encParams;
+
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+
+	i1: init(paramSpec);
+	i2: init(params);
+	i3: init(params, _);
+	Init := i1 | i2 | i3;
+    
+	e1: encParams = getEncoded();
+	e2: encParams = getEncoded(format);
+	GetEncoded := e1 | e2;
+
+ORDER
+	Get, Init, GetEncoded?
+
+CONSTRAINTS
+	algorithm in {"AES", "DiffieHellman", "DH", "OAEP", "PBEWithHmacSHA224AndAES_128",
+		"PBEWithHmacSHA256AndAES_128", "PBEWithHmacSHA384AndAES_128", "PBEWithHmacSHA512AndAES_128",
+		"PBEWithHmacSHA224AndAES_256", "PBEWithHmacSHA256AndAES_256", "PBEWithHmacSHA384AndAES_256",
+		"PBEWithHmacSHA512AndAES_256", "Camellia", "ChaCha7539", "DSA", "EC", "ElGamal", "PBKDF2", "Rijndael",
+		"Salsa20", "Tnepres", "Serpent", "SHACAL-2", "Shacal2", "Twofish", "XSalsa20", "PSS", "RSAPSS",
+		"SHA256withRSA/PSS", "SHA384withRSA/PSS", "SHA512withRSA/PSS", "SHA256WITHRSAANDMGF1",
+		"SHA386WITHRSAANDMGF1", "SHA512WITHRSAANDMGF1", "SHA3-256WITHRSAANDMGF1", "SHA3-386WITHRSAANDMGF1",
+		"SHA3-512WITHRSAANDMGF1"};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"AES", "Camellia", "ChaCha7539", "DSA",
+		"DiffieHellman", "DH", "EC", "ElGamal", "PBKDF2", "Rijndael", "Salsa20", "Tnepres", "Serpent", "SHACAL-2",
+		"Shacal2", "Twofish", "XSalsa20", "OAEP", "PSS", "RSAPSS", "SHA256withRSA/PSS", "SHA384withRSA/PSS",
+		"SHA512withRSA/PSS", "SHA256WITHRSAANDMGF1", "SHA386WITHRSAANDMGF1", "SHA512WITHRSAANDMGF1",
+		"SHA3-256WITHRSAANDMGF1", "SHA3-386WITHRSAANDMGF1", "SHA3-512WITHRSAANDMGF1"};
+
+REQUIRES    
+	preparedAlg[params, algorithm];
+	algorithm in {"AES", "Camellia", "ChaCha7539", "Rijndael", "Salsa20", "Tnepres", "Serpent", "SHACAL-2",
+		"Shacal2", "Twofish", "XSalsa20"} => preparedIV[paramSpec];
+	algorithm in {"DiffieHellman", "DH"} => preparedDH[paramSpec];
+	algorithm in {"PBEWithHmacSHA224AndAES_128", "PBEWithHmacSHA256AndAES_128", "PBEWithHmacSHA384AndAES_128",
+		"PBEWithHmacSHA512AndAES_128", "PBEWithHmacSHA224AndAES_256", "PBEWithHmacSHA256AndAES_256",
+		"PBEWithHmacSHA384AndAES_256", "PBEWithHmacSHA512AndAES_256"} => preparedPBE[paramSpec];
+	algorithm in {"OAEP"} => preparedOAEP[paramSpec];
+	algorithm in {"DSA"} => preparedDSA[paramSpec];
+	algorithm in {"EC"} => preparedEC[paramSpec];
+
+ENSURES 
+	preparedAlg[this, algorithm] after Init;
+	preparedAlg[encParams, algorithm] after GetEncoded;

@@ -1,0 +1,7 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside class="app-sidebar" aria-label="管理员导航">
+ <nav class="sidebar-menu">
+  <a href="${pageContext.request.contextPath}/admin/users" class="menu-item ${activeNav != 'settings' ? 'active' : ''}"><i class="bi bi-people"></i>用户管理</a>
+  <a href="${pageContext.request.contextPath}/admin/settings" class="menu-item ${activeNav == 'settings' ? 'active' : ''}"><i class="bi bi-person-gear"></i>个人设置</a>
+ </nav>
+</aside>

@@ -1,0 +1,14 @@
+{
+  "ID": "PY-SEM-GMSSL-PBKDF2-SM3", "SPEC": "gmssl.sm3_pbkdf2", "LIBRARY": "GmSSL-Python",
+  "OBJECTS": {"password": "str|bytes", "salt": "bytes"},
+  "EVENTS": {"derive": [{"api": "(^|\\.)(gmssl\\.)?(sm3_pbkdf2|Sm3Pbkdf2)$", "bind": "call"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "derive", "FINAL"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "derive", "kind": "argumentMinLength", "argument": 1, "minimum": 16, "message": "PBKDF2-SM3盐至少应为16字节"},
+    {"event": "derive", "kind": "secureSource", "argument": 1, "message": "PBKDF2-SM3盐必须随机生成"},
+    {"event": "derive", "kind": "argumentMin", "argument": 2, "minimum": 10000, "message": "PBKDF2-SM3迭代次数不得低于库定义的安全下限（规则基线10000）"},
+    {"event": "derive", "kind": "argumentMin", "argument": 3, "minimum": 16, "message": "导出密钥长度不得低于16字节"}
+  ],
+  "REQUIRES": ["每个口令使用独立随机盐"], "ENSURES": ["keyDerived"],
+  "DOCUMENTATION": "https://github.com/GmSSL/GmSSL-Python"
+}

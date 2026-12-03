@@ -1,0 +1,31 @@
+{
+  "ID": "JAVA-BC-BLOCK-USAGE",
+  "SPEC": "Bouncy Castle block engines",
+  "CATEGORY": "CRYPTO_USAGE",
+  "STANDARD": "项目业务数据加密策略",
+  "IMPORTS": [
+    "^org\\.bouncycastle\\.crypto(\\.|$)"
+  ],
+  "EVENTS": {
+    "DATA": [
+      {
+        "api": "^org\\.bouncycastle\\.crypto\\.engines\\.SM4Engine\\.processBlock:"
+      },
+      {
+        "api": "^org\\.bouncycastle\\.crypto\\.engines\\.AESEngine\\.processBlock:"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "^org\\.bouncycastle\\.crypto\\.engines\\.SM4Engine\\.processBlock:",
+      "kind": "REVIEW_USAGE",
+      "message": "直接调用SM4单分组原语。同一密钥下相同输入产生相同输出；若直接用于业务明文加密，则违反项目的ECB禁用策略"
+    },
+    {
+      "api": "^org\\.bouncycastle\\.crypto\\.engines\\.AESEngine\\.processBlock:",
+      "kind": "REVIEW_USAGE",
+      "message": "直接调用AES单分组原语。同一密钥下相同输入产生相同输出；若直接用于业务明文加密，则违反项目的ECB禁用策略"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+SPEC java.security.KeyPairGenerator
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	java.lang.String algorithm;
+	java.security.KeyPair keyPair;
+	java.security.spec.AlgorithmParameterSpec params;
+	int keysize;
+
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+
+	i1: initialize(keysize);
+	i2: initialize(keysize, _);
+	i3: initialize(params);
+	i4: initialize(params, _);
+	Init := i1 | i2 | i3 | i4;
+
+	k1: keyPair = generateKeyPair();
+	k2: keyPair = genKeyPair();
+	Gen := k1 | k2;
+
+ORDER
+	Get, Init, Gen
+
+CONSTRAINTS
+	algorithm in {"RSA", "EC", "DSA", "DiffieHellman", "DH", "ECDSA", "ECDH", "ECDHWITHSHA1KDF", "ECDHC",
+		"ECIES", "ElGamal", "McElieceKobaraImai", "McEliecePointcheval", "McElieceFujisaki", "McEliece",
+		"McEliece-CCA2", "NH", "QTESLA", "Rainbow", "SPHINCS256", "XMSS", "XMSSMT"};
+	algorithm in {"RSA"} => keysize >= 2048;
+	algorithm in {"DSA"} => keysize in {3072};
+	algorithm in {"DiffieHellman", "DH"} => keysize in {3072};
+	algorithm in {"EC", "ECDSA", "ECDH", "ECDHWITHSHA1KDF", "ECDHC", "ECIES"} => keysize in {256};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"RSA", "DSA", "DiffieHellman", "DH", "EC", "ECDSA",
+		"ECDH", "ECDHWITHSHA1KDF", "ECDHC", "ECIES", "ElGamal", "McElieceKobaraImai", "McEliecePointcheval",
+		"McElieceFujisaki", "McEliece", "McEliece-CCA2", "NH", "QTESLA", "Rainbow", "SPHINCS256", "XMSS", "XMSSMT"};
+
+REQUIRES
+	algorithm in {"RSA"} => preparedRSA[params];
+	algorithm in {"DSA"} => preparedDSA[params];
+	algorithm in {"DiffieHellman", "DH"} => preparedDH[params];
+	algorithm in {"EC", "ECDSA", "ECDH", "ECDHWITHSHA1KDF", "ECDHC", "ECIES"} => preparedEC[params];
+
+ENSURES
+	generatedKeypair[keyPair, algorithm];

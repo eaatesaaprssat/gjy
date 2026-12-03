@@ -1,0 +1,139 @@
+{
+  "ID": "PY-LOCAL-KEY-LIFECYCLE",
+  "SPEC": "Python local keys",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "^(Crypto|Cryptodome|cryptography|gmssl|secrets|os)(\\.|$)"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "BACKUP",
+      "RESTORE",
+      "DESTROY"
+    ],
+    "external": [
+      "Python常见不可变密钥对象没有通用安全销毁接口，需核验托管或进程内清理措施",
+      "导出字节仅作为导出证据，备份要求还需持久化及加密保护",
+      "MultiFernet.rotate重加密令牌，单次调用不证明旧密钥退役"
+    ],
+    "knownKeysOnly": true,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    }
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "(Crypto|Cryptodome).*PublicKey.*(RSA|ECC)\\.generate$|cryptography.*(rsa|ec|ed25519|ed448|x25519|x448).*generate(_private_key)?$|cryptography.*Fernet\\.generate_key$",
+      "state": "GENERATE_REQUESTED",
+      "result": true
+    },
+    {
+      "api": "^(__builtin(?:s)?\\.)?(secrets\\.token_bytes|os\\.urandom)$|(?:secrets|os)\\.py:<module>\\.(token_bytes|urandom)$",
+      "state": "GENERATE_REQUESTED",
+      "result": true,
+      "onlyWhenUsed": true
+    },
+    {
+      "api": "(Crypto|Cryptodome).*PublicKey.*(RSA|ECC)\\.(import_key|construct)$|cryptography.*load_(pem|der)_private_key$",
+      "state": "IMPORT_REQUESTED",
+      "result": true,
+      "restoreBlob": 1,
+      "allowExternalImport": true
+    },
+    {
+      "api": "(Crypto|Cryptodome).*Cipher.*\\.new$|cryptography.*Fernet(?:\\.__init__)?$",
+      "state": "USE",
+      "key": 1
+    },
+    {
+      "api": "(sign|decrypt)$",
+      "state": "USE",
+      "key": 0
+    },
+    {
+      "api": "(export_key|private_bytes)$",
+      "state": "BACKUP_EXPORTED",
+      "key": 0
+    },
+    {
+      "api": "(write|write_bytes)$",
+      "state": "BACKUP_PERSISTED",
+      "restoreBlob": 1
+    }
+  ],
+  "KEY_BINDINGS": [
+    {
+      "api": "(public_key|publickey)$",
+      "key": 0
+    },
+    {
+      "api": "(Crypto|Cryptodome).*Cipher.*\\.new$",
+      "key": 1
+    }
+  ],
+  "DOCUMENTATION": [
+    "https://cryptography.io/en/latest/hazmat/primitives/asymmetric/serialization/",
+    "https://cryptography.io/en/latest/fernet/"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "(Crypto|Cryptodome).*PublicKey.*(RSA|ECC)\\.generate$|cryptography.*(rsa|ec|ed25519|ed448|x25519|x448).*generate(_private_key)?$|cryptography.*Fernet\\.generate_key$"
+      },
+      {
+        "api": "^(__builtin(?:s)?\\.)?(secrets\\.token_bytes|os\\.urandom)$|(?:secrets|os)\\.py:<module>\\.(token_bytes|urandom)$"
+      },
+      {
+        "api": "(Crypto|Cryptodome).*PublicKey.*(RSA|ECC)\\.(import_key|construct)$|cryptography.*load_(pem|der)_private_key$"
+      },
+      {
+        "api": "(Crypto|Cryptodome).*Cipher.*\\.new$|cryptography.*Fernet(?:\\.__init__)?$"
+      },
+      {
+        "api": "(sign|decrypt)$"
+      },
+      {
+        "api": "(export_key|private_bytes)$"
+      },
+      {
+        "api": "(write|write_bytes)$"
+      }
+    ]
+  }
+}

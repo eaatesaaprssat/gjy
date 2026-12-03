@@ -1,0 +1,36 @@
+SPEC cn.hutool.crypto.symmetric.ZUC
+
+OBJECTS
+	cn.hutool.crypto.symmetric.ZUC.ZUCAlgorithm zucAlgorithm;
+	byte[] key;
+	byte[] iv;
+	byte[] input;
+	java.lang.String inputString;
+	byte[] output;
+	java.lang.String hexOutput;
+
+EVENTS
+	c1: ZUC(zucAlgorithm, key, iv);
+	Con := c1;
+	e1: output = encrypt(input);
+	e2: output = encrypt(inputString);
+	e3: hexOutput = encryptHex(input);
+	Encrypt := e1 | e2 | e3;
+	d1: output = decrypt(input);
+	d2: output = decrypt(hexOutput);
+	Decrypt := d1 | d2;
+	Use := Encrypt | Decrypt;
+
+ORDER
+	Con, Use+
+
+CONSTRAINTS
+	length[key] >= 16;
+	length[key] <= 16;
+	length[iv] >= 16;
+	length[iv] <= 16;
+
+ENSURES
+	zucCiphertext[output] after e1;
+	zucCiphertext[output] after e2;
+	zucCiphertextHex[hexOutput] after e3;

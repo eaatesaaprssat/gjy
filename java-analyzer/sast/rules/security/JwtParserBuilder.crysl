@@ -1,0 +1,37 @@
+SPEC io.jsonwebtoken.JwtParserBuilder
+
+OBJECTS
+	javax.crypto.SecretKey secretKey;
+	java.security.PublicKey publicKey;
+	java.security.PrivateKey privateKey;
+	java.lang.String requiredIssuer;
+	java.lang.String requiredAudience;
+	io.jsonwebtoken.JwtParser parser;
+
+FORBIDDEN
+	unsecured();
+	unsecuredDecompression();
+	setSigningKey(java.lang.String);
+	setSigningKey(byte[]);
+
+EVENTS
+	v1: verifyWith(secretKey);
+	v2: verifyWith(publicKey);
+	VerificationKey := v1 | v2;
+
+	d1: decryptWith(secretKey);
+	d2: decryptWith(privateKey);
+	DecryptionKey := d1 | d2;
+
+	i1: requireIssuer(requiredIssuer);
+	a1: requireAudience(requiredAudience);
+	ClaimsPolicy := i1 | a1;
+
+	b1: parser = build();
+	Build := b1;
+
+ORDER
+	(VerificationKey | DecryptionKey | ClaimsPolicy | Build)+
+
+ENSURES
+	generatedVerifiedJwtParser[parser] after Build;

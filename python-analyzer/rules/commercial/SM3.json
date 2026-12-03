@@ -1,0 +1,11 @@
+{
+  "algorithm": "SM3",
+  "sourceCrySL": ["SM3Digest.crysl", "SM3.crysl"],
+  "apiBindings": ["gmssl.sm3.sm3_hash", "gmssl.sm3.sm3_kdf"],
+  "events": ["sm3_hash(data)", "sm3_kdf(z, klen)"],
+  "constraints": ["KDF output length must be positive"],
+  "rules": {
+    "sm3_kdf_length": {"id": "PY-GM-SM3-001", "title": "SM3 KDF 输出长度无效", "severity": "HIGH", "category": "KDF_PARAMETER"}
+  },
+  "translationLimitations": "直接调用 sm3_hash 本身没有可由局部 AST 判断的误用；输入业务语义与协议上下文不在本规则证明范围内。"
+}

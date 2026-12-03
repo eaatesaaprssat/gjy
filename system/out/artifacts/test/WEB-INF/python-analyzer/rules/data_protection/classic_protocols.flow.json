@@ -1,0 +1,74 @@
+{
+  "ID": "PY-CLASSIC-PROTOCOLS",
+  "SPEC": "python.securityflow.ClassicProtocols",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "RFC 8996、RFC 9325、RFC 4513及语言安全基线",
+  "IMPORTS": [
+    "^(ssl|requests|httpx|aiohttp|urllib|urllib3|smtplib|imaplib|poplib|ftplib|telnetlib|ldap|ldap3)(\\.|$)"
+  ],
+  "EVENTS": {
+    "DIRECT": []
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(SSLContext|wrap_socket|<operator>.assignment)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(PROTOCOL_SSLv2|PROTOCOL_SSLv3|PROTOCOL_TLSv1(?:_1)?(?!_2)|TLSVersion\\.SSLv3|TLSVersion\\.TLSv1(?:_1)?(?!_2)|minimum_version\\s*=\\s*.*TLSv1(?:_1)?(?!_2))",
+      "severity": "CRITICAL",
+      "title": "使用已废弃TLS/SSL版本",
+      "message": "显式选择SSLv2、SSLv3、TLS 1.0或TLS 1.1",
+      "expected": "最低TLS 1.2，优先TLS 1.3"
+    },
+    {
+      "api": "(?i)(Request|request|get|post|put|open|initialize|FTP|Telnet|SMTP|IMAP4|POP3)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(http|ftp|telnet|ldap|smtp|imap|pop3)://",
+      "severity": "HIGH",
+      "title": "使用明文应用协议",
+      "message": "敏感连接使用不提供机密性/完整性保护的协议URI",
+      "expected": "HTTPS、LDAPS/StartTLS、SFTP/FTPS、SMTPS/STARTTLS、IMAPS、POP3S"
+    },
+    {
+      "api": "(?i)(simple_bind|simple_bind_s|bind)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(simple_bind(_s)?\\s*\\(\\s*['\"]\\s*['\"]\\s*,\\s*['\"]\\s*['\"]|password\\s*=\\s*['\"]\\s*['\"])",
+      "severity": "CRITICAL",
+      "title": "LDAP匿名或未认证绑定",
+      "message": "LDAP simple bind使用空身份或空口令，不能证明用户身份",
+      "expected": "非空凭据或SASL/证书认证，并先建立TLS"
+    },
+    {
+      "api": "^(?:FTP|Telnet)$",
+      "kind": "FORBID_REGEX",
+      "pattern": ".*",
+      "severity": "HIGH",
+      "title": "使用经典明文协议客户端",
+      "message": "FTP或Telnet默认不保护凭据和业务数据",
+      "expected": "SFTP/FTPS或SSH"
+    },
+    {
+      "api": "^<operator>\\.assignment$",
+      "kind": "FORBID_REGEX",
+      "pattern": "\\.verify_mode\\s*=\\s*(?:ssl\\.)?CERT_NONE\\s*$",
+      "severity": "HIGH",
+      "title": "SSLContext关闭证书验证",
+      "message": "verify_mode 被显式设为 CERT_NONE",
+      "expected": "CERT_REQUIRED"
+    }
+  ],
+  "ORDER_CHECKS": [
+    {
+      "id": "SMTP-STARTTLS",
+      "useApi": "(?i)^(login|sendmail|send_message)(?:\\s|$)",
+      "requiredApi": "(?i)^(starttls|SMTP_SSL)(?:\\s|$)",
+      "sameReceiver": false,
+      "direction": "BEFORE",
+      "severity": "HIGH",
+      "title": "SMTP认证/发送前未建立TLS",
+      "message": "SMTP登录或发送前没有找到STARTTLS/SMTP_SSL",
+      "expected": "SMTP_SSL或先starttls()再认证/发送",
+      "confidence": "MEDIUM-ORDER-SEMANTIC"
+    }
+  ],
+  "RECOMMENDATION": "最低启用TLS 1.2并校验证书；用安全协议替代HTTP/FTP/Telnet/LDAP明文连接，认证前完成TLS升级。"
+}

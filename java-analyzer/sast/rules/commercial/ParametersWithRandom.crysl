@@ -1,0 +1,19 @@
+SPEC org.bouncycastle.crypto.params.ParametersWithRandom
+
+OBJECTS
+	org.bouncycastle.crypto.CipherParameters params;
+	java.security.SecureRandom random;
+
+EVENTS
+	c1: ParametersWithRandom(params);
+	c2: ParametersWithRandom(params, random);
+	Con := c1 | c2;
+
+ORDER
+	Con
+
+REQUIRES
+	noCallTo[c1] => randomized[random];
+
+ENSURES
+	generatedSM2RandomParameters[this] after Con;

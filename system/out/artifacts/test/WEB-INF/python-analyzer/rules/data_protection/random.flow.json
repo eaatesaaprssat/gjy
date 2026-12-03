@@ -1,0 +1,17 @@
+{
+  "ID": "PY-RANDOM-SOURCE",
+  "SPEC": "random",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^random(?:\\.|$)"
+  ],
+  "EVENTS": {
+    "GENERATE": [
+      {
+        "api": "(?:random\\.|random\\.Random\\.)(?:random|randint|randrange|randbytes|getrandbits|choice|choices|sample|shuffle|uniform|seed|triangular|betavariate|expovariate|gammavariate|gauss|lognormvariate|normalvariate|vonmisesvariate|paretovariate|weibullvariate)"
+      }
+    ]
+  },
+  "CONSTRAINTS": [],
+  "AST_POLICY": "FORBIDDEN_CALL"
+}

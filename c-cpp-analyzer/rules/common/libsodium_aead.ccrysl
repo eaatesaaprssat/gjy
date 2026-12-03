@@ -1,0 +1,17 @@
+RULE CPP-LIBSODIUM-AEAD
+SPEC libsodium.AEAD
+LIBRARY libsodium
+IMPORT "(^|/)(sodium\\.h|sodium/crypto_aead[^/]*\\.h)$"
+STANDARD libsodium AEAD API
+POLICY WHITELIST
+START START
+ACCEPT DONE
+EVENT encrypt CALL "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$" BIND call
+EVENT decrypt CALL "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_decrypt$" BIND call
+ORDER START encrypt DONE
+ORDER START decrypt DONE
+CONSTRAINT encrypt ARG 7 SECURE_SOURCE MESSAGE "AEAD nonce不得硬编码或来自弱随机数"
+CONSTRAINT encrypt ARG 8 SECURE_SOURCE MESSAGE "AEAD密钥不得硬编码或来自弱随机数"
+CONSTRAINT decrypt ARG 7 SECURE_SOURCE MESSAGE "AEAD nonce不得硬编码或来自弱随机数"
+CONSTRAINT decrypt ARG 8 SECURE_SOURCE MESSAGE "AEAD密钥不得硬编码或来自弱随机数"
+END

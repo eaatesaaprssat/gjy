@@ -1,0 +1,12 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-LOADED-PUBLIC", "SPEC": "cryptography.LoadedPublicKey", "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"publicKey": "PublicKeyTypes"},
+  "EVENTS": {"load": [{"api": ".*\\.serialization\\.load_(pem|der|ssh)_public_key$", "bind": "return"}], "verify": [{"method": "^verify$"}], "encrypt": [{"method": "^encrypt$"}], "serialize": [{"method": "^public_bytes$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "load", "READY"], ["READY", "verify", "READY"], ["READY", "encrypt", "READY"], ["READY", "serialize", "READY"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "encrypt", "kind": "argumentContains", "argument": 1, "values": ["OAEP"], "message": "RSA公钥加密必须使用OAEP"},
+    {"event": "verify", "kind": "argumentSourceAllowedContains", "argument": 3, "values": ["SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "Ed25519", "Ed448"], "disallowed": ["MD5", "SHA1"], "message": "验签哈希/算法必须属于白名单"}
+  ],
+  "REQUIRES": ["验证失败必须拒绝数据；公钥来源必须可信"], "ENSURES": ["publicKeyLoaded"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/asymmetric/serialization/"
+}

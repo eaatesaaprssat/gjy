@@ -1,0 +1,25 @@
+SPEC com.nimbusds.jwt.SignedJWT
+
+OBJECTS
+	java.lang.String token;
+	com.nimbusds.jose.JWSVerifier verifier;
+	com.nimbusds.jwt.SignedJWT signedJwt;
+	com.nimbusds.jwt.JWTClaimsSet claims;
+	boolean valid;
+
+EVENTS
+	p1: signedJwt = parse(token);
+	Parse := p1;
+
+	v1: valid = verify(verifier);
+	Verify := v1;
+
+	c1: claims = getJWTClaimsSet();
+	Claims := c1;
+
+ORDER
+	Parse, Verify, Claims*
+
+ENSURES
+	verifiedJwt[signedJwt] after Verify;
+	verifiedJwtClaims[claims] after Claims;

@@ -1,0 +1,30 @@
+{
+  "ID": "JAVA-RSA-ARITHMETIC",
+  "SPEC": "RSA",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^java\\.(math|security)(\\.|$)"
+  ],
+  "EVENTS": {
+    "MOD_EXP": [
+      {
+        "api": "^java\\.math\\.BigInteger\\.modPow:"
+      }
+    ]
+  },
+  "RSA_COMPONENTS": {
+    "api": "^java\\.math\\.BigInteger\\.modPow:",
+    "parts": [
+      {
+        "index": 1,
+        "api": "^java\\.security\\.(interfaces|spec)\\.RSA\\w*\\.get(Public|Private)Exponent:",
+        "owner": 0
+      },
+      {
+        "index": 2,
+        "api": "^java\\.security\\.(interfaces|spec)\\.RSA\\w*\\.getModulus:",
+        "owner": 0
+      }
+    ]
+  }
+}

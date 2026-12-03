@@ -1,0 +1,41 @@
+{
+  "ID": "PY-SEM-GMSSL-SM4",
+  "SPEC": "gmssl.sm4.CryptSM4",
+  "LIBRARY": "py-gmssl / gmssl",
+  "OBJECTS": {"key": "bytes", "iv": "bytes", "mode": "int"},
+  "EVENTS": {
+    "create": [{"api": "(^|\\.)gmssl\\.sm4\\.CryptSM4$|(^|\\.)sm4\\.CryptSM4$", "bind": "return"}],
+    "setKey": [{"method": "^set_key$"}],
+    "cryptEcb": [{"method": "^crypt_ecb$"}],
+    "cryptCbc": [{"method": "^crypt_cbc$"}]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": ["READY", "USED"],
+    "transitions": [
+      ["START", "create", "CREATED"],
+      ["CREATED", "setKey", "READY"],
+      ["READY", "setKey", "READY"],
+      ["READY", "cryptEcb", "USED"],
+      ["READY", "cryptCbc", "USED"],
+      ["USED", "setKey", "READY"],
+      ["USED", "cryptEcb", "USED"],
+      ["USED", "cryptCbc", "USED"]
+    ],
+    "reportIncomplete": true
+  },
+  "CONSTRAINTS": [
+    {"event": "setKey", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4密钥必须为16字节"},
+    {"event": "setKey", "kind": "secureSource", "argument": 0, "message": "SM4密钥不得硬编码或来自弱随机数"},
+    {"event": "cryptCbc", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4-CBC的IV必须为16字节"},
+    {"event": "cryptCbc", "kind": "secureSource", "argument": 0, "message": "SM4-CBC的IV不得使用固定常量"},
+    {"event": "cryptEcb", "kind": "forbidden", "equivalentAstRule": "PY-GM-SM4-003", "message": "显式调用SM4-ECB，违反业务数据加密策略", "basis": "项目业务数据加密策略"},
+    {"event": "setKey", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "gmssl.sm4.CryptSM4 的 setKey 参数 key 不能为 None 或缺失"},
+    {"event": "cryptCbc", "kind": "argumentNotNone", "argument": 0, "keyword": "iv", "message": "gmssl.sm4.CryptSM4 的 cryptCbc 参数 iv 不能为 None 或缺失"},
+    {"event": "cryptCbc", "kind": "argumentNotNone", "argument": 1, "keyword": "input_data", "message": "gmssl.sm4.CryptSM4 的 cryptCbc 参数 input_data 不能为 None 或缺失"},
+    {"event": "cryptEcb", "kind": "argumentNotNone", "argument": 0, "keyword": "input_data", "message": "gmssl.sm4.CryptSM4 的 cryptEcb 参数 input_data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["setKey必须先于cryptEcb或cryptCbc"],
+  "ENSURES": ["keyConfigured", "cipherOperationCompleted"],
+  "DOCUMENTATION": "https://github.com/py-gmssl/py-gmssl"
+}

@@ -1,0 +1,64 @@
+{
+  "ID": "CPP-JWT-VALIDATION",
+  "SPEC": "cpp.securityflow.JwtValidation",
+  "CATEGORY": "AUTHENTICATION",
+  "STANDARD": "RFC 8725 JSON Web Token Best Current Practices",
+  "IMPORTS": [
+    "(^|/)(jwt|jwt-cpp/jwt|l8w8jwt/decode|cjose/cjose)\\.(h|hpp)$"
+  ],
+  "EVENTS": {
+    "VERIFIERS": [
+      {
+        "api": "(?i)(jwt_verify|verify|l8w8jwt_decode)",
+        "factor": "SIGNED_TOKEN",
+        "strength": 2
+      }
+    ],
+    "SUCCESS": []
+  },
+  "JWT_CLAIMS": {
+    "decode": {
+      "api": "\\bjwt\\s*::\\s*decode\\s*\\(",
+      "matchCode": true
+    },
+    "read": {
+      "api": "^(get_payload_claim|get_payload_claims|get_subject|get_issuer|get_audience)$"
+    },
+    "verify": {
+      "api": "^verify$"
+    },
+    "receiver": 0,
+    "verifiedArgument": 1,
+    "token": 1,
+    "verifierFactory": {
+      "api": "\\bjwt\\s*::\\s*verify\\(\\).*\\.allow_algorithm\\(",
+      "matchCode": true
+    },
+    "throwsArity": 1
+  },
+  "CONSTRAINTS": [
+    {"api":"^l8w8jwt_decode$", "kind":"FORBID_REGEX", "pattern":"(?:validate_(?:exp|nbf|iat|aud|iss)|verify_signature)\\s*=\\s*(?:false|0)\\b", "severity":"HIGH", "title":"JWT 验证选项被关闭", "message":"解码参数显式关闭了验证选项", "expected":"核对声明和签名验证策略"},
+    {
+      "api": "^jwt_decode$",
+      "kind": "LITERAL_ARGUMENTS",
+      "values": {
+        "3": "(?:<unknown>\\s*)?(?:NULL|nullptr|0|\\(void\\s*\\*\\)\\s*0)",
+        "4": "0"
+      },
+      "title": "libjwt 解码未提供验证密钥",
+      "severity": "HIGH",
+      "message": "jwt_decode 使用空密钥和零长度，无法据此证明签名有效",
+      "expected": "非空验证密钥并校验允许的算法"
+    },
+    {
+      "api": "(?i)(jwt_set_alg|set_algorithm|allow_algorithm)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(JWT_ALG_NONE|algorithm::none|\\bnone\\b)",
+      "severity": "CRITICAL",
+      "title": "JWT允许none算法",
+      "message": "JWT算法配置允许无签名Token",
+      "expected": "仅允许业务固定的安全签名算法"
+    }
+  ],
+  "RECOMMENDATION": "JWT解析后必须由固定算法和可信密钥验签，并验证时效、签发者和受众。"
+}

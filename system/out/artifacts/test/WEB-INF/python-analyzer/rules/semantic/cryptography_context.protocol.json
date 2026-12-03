@@ -1,0 +1,33 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-CONTEXT",
+  "SPEC": "cryptography.CipherContext",
+  "LIBRARY": "pyca/cryptography",
+  "IMPORTS": ["cryptography.hazmat.primitives.ciphers.Cipher", "cryptography.hazmat.primitives.ciphers"],
+  "OBJECTS": {"context": "CipherContext"},
+  "EVENTS": {
+    "create": [{"api": ".*\\.(encryptor|decryptor)$", "bind": "return"}],
+    "aad": [{"method": "^authenticate_additional_data$"}],
+    "update": [{"method": "^(update|update_into)$"}],
+    "finalize": [{"method": "^(finalize|finalize_with_tag)$"}]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": ["FINAL"],
+    "transitions": [
+      ["START", "create", "OPEN"],
+      ["OPEN", "aad", "OPEN"],
+      ["OPEN", "update", "UPDATED"],
+      ["UPDATED", "update", "UPDATED"],
+      ["UPDATED", "finalize", "FINAL"],
+      ["OPEN", "finalize", "FINAL"]
+    ],
+    "reportIncomplete": true
+  },
+  "CONSTRAINTS": [
+    {"event": "update", "kind": "argumentNotNone", "argument": 0, "keyword": "data", "message": "cryptography.CipherContext 的 update 参数 data 不能为 None 或缺失"},
+    {"event": "aad", "kind": "argumentNotNone", "argument": 0, "keyword": "data", "message": "cryptography.CipherContext 的 aad 参数 data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["authenticate_additional_data必须在update之前", "finalize只能调用一次"],
+  "ENSURES": ["contextFinalized"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/symmetric-encryption/"
+}

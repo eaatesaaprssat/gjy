@@ -1,0 +1,22 @@
+SPEC org.apache.commons.net.telnet.TelnetClient
+
+OBJECTS
+	int terminalTypeCode;
+	java.lang.String terminalType;
+	int maximumSubnegotiationLength;
+
+FORBIDDEN
+	TelnetClient();
+	TelnetClient(int);
+	TelnetClient(java.lang.String);
+	TelnetClient(java.lang.String, int);
+
+EVENTS
+	c1: TelnetClient();
+	c2: TelnetClient(terminalTypeCode);
+	c3: TelnetClient(terminalType);
+	c4: TelnetClient(terminalType, maximumSubnegotiationLength);
+	Construct := c1 | c2 | c3 | c4;
+
+ORDER
+	Construct

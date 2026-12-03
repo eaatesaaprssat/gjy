@@ -1,0 +1,17 @@
+RULE CPP-GMSSL-SM9
+SPEC GmSSL.SM9_CTX
+LIBRARY GmSSL
+IMPORT "(^|/)gmssl/sm9\\.h$"
+STANDARD GB/T 41389-2022 and GmSSL SM9 API profile
+POLICY WHITELIST
+START START
+ACCEPT FINAL
+EVENT init CALL "^sm9_(sign|verify|encrypt|decrypt)_init$" BIND receiver RECEIVER 0
+EVENT update CALL "^sm9_(sign|verify|encrypt|decrypt)_update$" RECEIVER 0
+EVENT final CALL "^sm9_(sign|verify|encrypt|decrypt)_finish$" RECEIVER 0
+ORDER START init READY
+ORDER READY update ACTIVE
+ORDER ACTIVE update ACTIVE
+ORDER READY final FINAL
+ORDER ACTIVE final FINAL
+END

@@ -1,0 +1,97 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-HASH",
+  "SPEC": "cryptography.hashes.Hash",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {
+    "context": "HashContext",
+    "algorithm": "HashAlgorithm"
+  },
+  "EVENTS": {
+    "create": [
+      {
+        "api": ".*cryptography.*\\.hashes\\.Hash$",
+        "bind": "return"
+      }
+    ],
+    "update": [
+      {
+        "method": "^update$"
+      }
+    ],
+    "finalize": [
+      {
+        "method": "^finalize$"
+      }
+    ]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": [
+      "FINAL"
+    ],
+    "transitions": [
+      [
+        "START",
+        "create",
+        "OPEN"
+      ],
+      [
+        "OPEN",
+        "update",
+        "OPEN"
+      ],
+      [
+        "OPEN",
+        "finalize",
+        "FINAL"
+      ]
+    ],
+    "reportIncomplete": true
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "create",
+      "kind": "argumentSourceAllowedContains",
+      "argument": 0,
+      "values": [
+        "SHA224",
+        "SHA256",
+        "SHA384",
+        "SHA512",
+        "SHA3_224",
+        "SHA3_256",
+        "SHA3_384",
+        "SHA3_512",
+        "BLAKE2b",
+        "BLAKE2s",
+        "SHAKE128",
+        "SHAKE256"
+      ],
+      "disallowed": [
+        "MD5",
+        "SHA1"
+      ],
+      "message": "安全用途哈希必须属于SHA-2/SHA-3/BLAKE2/SHAKE白名单"
+    },
+    {
+      "event": "update",
+      "kind": "passwordInput",
+      "argument": 0,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    }
+  ],
+  "REQUIRES": [
+    "finalize前可多次update"
+  ],
+  "ENSURES": [
+    "digestFinalized"
+  ],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/cryptographic-hashes/"
+}

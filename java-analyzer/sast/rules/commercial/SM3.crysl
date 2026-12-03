@@ -1,0 +1,50 @@
+SPEC cn.hutool.crypto.digest.SM3
+
+OBJECTS
+	byte[] salt;
+	int saltPosition;
+	int digestCount;
+	byte[] input;
+	java.lang.String inputString;
+	java.nio.charset.Charset charset;
+	java.io.InputStream inputStream;
+	java.io.File inputFile;
+	byte[] result;
+	java.lang.String hexResult;
+
+FORBIDDEN
+	SM3(byte[]);
+	SM3(byte[], int);
+	SM3(byte[], int, int);
+
+EVENTS
+	c1: SM3();
+	c2: create();
+	Con := c1 | c2;
+	d1: result = digest(input);
+	d2: result = digest(inputString, charset);
+	d3: result = digest(inputStream);
+	d4: result = digest(inputFile);
+	d5: hexResult = digestHex(input);
+	d6: hexResult = digestHex(inputString, charset);
+	Digest := d1 | d2 | d3 | d4 | d5 | d6;
+	r1: reset();
+	Reset := r1;
+
+ORDER
+	Con, (Digest, Reset?)+
+
+CONSTRAINTS
+	length[result] >= 32;
+	length[result] <= 32;
+
+REQUIRES
+	noCallTo[Con] => generatedHutoolSM3[this];
+
+ENSURES
+	sm3Digested[result] after d1;
+	sm3Digested[result] after d2;
+	sm3Digested[result] after d3;
+	sm3Digested[result] after d4;
+	sm3HexDigested[hexResult] after d5;
+	sm3HexDigested[hexResult] after d6;

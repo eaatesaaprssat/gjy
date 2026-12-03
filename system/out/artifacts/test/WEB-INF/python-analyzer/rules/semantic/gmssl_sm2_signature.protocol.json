@@ -1,0 +1,32 @@
+{
+  "ID": "PY-SEM-GMSSL-SM2-SIGNATURE", "SPEC": "gmssl.Sm2Signature", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 35276-2017 8.1-8.2,9.4-9.5,10", "requirements": "Z=SM3(ENTL||ID||曲线参数||公钥)，H=SM3(Z||M)；默认ID=1234567812345678；签名/验签模式必须匹配", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"signature": "Sm2Signature"},
+  "EVENTS": {
+    "createSign": [{"api": "(^|\\.)(gmssl\\.)?Sm2Signature$", "bind": "return", "binds": {"key": {"argument": 0}}, "when": {"argument": 2, "keyword": "sign", "allowed": [true], "sourceContains": ["DO_SIGN"]}}],
+    "createVerify": [{"api": "(^|\\.)(gmssl\\.)?Sm2Signature$", "bind": "return", "binds": {"key": {"argument": 0}}, "when": {"argument": 2, "keyword": "sign", "allowed": [false], "sourceContains": ["DO_VERIFY"]}}],
+    "createDefaultSign": [{"api": "(^|\\.)(gmssl\\.)?Sm2Signature$", "bind": "return", "binds": {"key": {"argument": 0}}, "when": {"argument": 2, "keyword": "sign", "ifMissing": true}}],
+    "createUnknown": [{"api": "(^|\\.)(gmssl\\.)?Sm2Signature$", "bind": "return", "binds": {"key": {"argument": 0}}, "when": {"argument": 2, "keyword": "sign", "ifUnknown": true}}],
+    "update": [{"method": "^update$"}], "sign": [{"method": "^sign$"}], "verify": [{"method": "^verify$"}], "reset": [{"method": "^reset$"}]
+  },
+  "ORDER": {"start": "START", "accepting": ["SIGN_FINAL", "VERIFY_FINAL", "UNKNOWN_FINAL"], "transitions": [["START", "createSign", "SIGN_EMPTY"], ["START", "createVerify", "VERIFY_EMPTY"], ["START", "createDefaultSign", "SIGN_EMPTY"], ["START", "createUnknown", "UNKNOWN_EMPTY"], ["SIGN_EMPTY", "update", "SIGN_DATA"], ["SIGN_DATA", "update", "SIGN_DATA"], ["VERIFY_EMPTY", "update", "VERIFY_DATA"], ["VERIFY_DATA", "update", "VERIFY_DATA"], ["UNKNOWN_EMPTY", "update", "UNKNOWN_DATA"], ["UNKNOWN_DATA", "update", "UNKNOWN_DATA"], ["SIGN_DATA", "sign", "SIGN_FINAL"], ["VERIFY_DATA", "verify", "VERIFY_FINAL"], ["UNKNOWN_DATA", "sign", "UNKNOWN_FINAL"], ["UNKNOWN_DATA", "verify", "UNKNOWN_FINAL"], ["SIGN_FINAL", "reset", "SIGN_EMPTY"], ["VERIFY_FINAL", "reset", "VERIFY_EMPTY"], ["UNKNOWN_FINAL", "reset", "UNKNOWN_EMPTY"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "createSign", "kind": "argumentMinLength", "argument": 1, "keyword": "signer_id", "minimum": 1, "allowMissing": true, "message": "SM2签名用户ID不能为空；省略时使用16字节默认ID"},
+    {"event": "createSign", "kind": "argumentMaxLength", "argument": 1, "keyword": "signer_id", "maximum": 8191, "allowMissing": true, "message": "SM2用户ID不得超过8191字节"},
+    {"event": "createVerify", "kind": "argumentMinLength", "argument": 1, "keyword": "signer_id", "minimum": 1, "allowMissing": true, "message": "SM2验签用户ID不能为空且必须与签名方一致"},
+    {"event": "createVerify", "kind": "argumentMaxLength", "argument": 1, "keyword": "signer_id", "maximum": 8191, "allowMissing": true, "message": "SM2用户ID不得超过8191字节"}
+    ,{"event": "createUnknown", "kind": "argumentAllowed", "argument": 2, "keyword": "sign", "allowed": [true, false, "DO_SIGN", "DO_VERIFY", "gmssl.DO_SIGN", "gmssl.DO_VERIFY"], "message": "Sm2Signature模式必须可证明为DO_SIGN或DO_VERIFY", "unknownMessage": "无法证明Sm2Signature构造模式，因而无法确定后续应调用sign还是verify"}
+  ],
+  "REQUIRES": [
+    {"predicate": "sm2PrivateKey", "arguments": [{"binding": "key"}], "after": ["createSign", "createDefaultSign"], "message": "SM2签名上下文必须使用已生成或安全导入的私钥"},
+    {"predicate": "sm2PublicKey", "arguments": [{"binding": "key"}], "after": "createVerify", "message": "SM2验签上下文必须使用已生成或导入的公钥"}
+  ],
+  "ENSURES": [
+    {"predicate": "sm2SignatureCompleted", "arguments": ["this"], "after": "sign"},
+    {"predicate": "sm2SignatureVerified", "arguments": ["this"], "after": "verify"}
+  ],
+  "NEGATES": [
+    {"predicate": "sm2SignatureCompleted", "arguments": ["this"], "after": "reset"},
+    {"predicate": "sm2SignatureVerified", "arguments": ["this"], "after": "reset"}
+  ], "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

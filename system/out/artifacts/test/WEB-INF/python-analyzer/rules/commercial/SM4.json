@@ -1,0 +1,17 @@
+{
+  "algorithm": "SM4",
+  "sourceCrySL": ["KeyParameter.crysl", "ParametersWithIV.crysl", "SM4Engine.crysl", "SM4.crysl"],
+  "apiBindings": ["gmssl.sm4.CryptSM4.set_key", "gmssl.sm4.CryptSM4.crypt_ecb", "gmssl.sm4.CryptSM4.crypt_cbc"],
+  "events": ["construct", "set_key(key, mode)", "crypt_ecb(data)", "crypt_cbc(iv, data)"],
+  "order": "construct, set_key, crypt_*",
+  "constraints": ["key.length == 16 bytes", "cbc.iv.length == 16 bytes", "key is not a source literal", "cbc.iv is fresh rather than fixed", "ECB is prohibited by the system policy"],
+  "rules": {
+    "sm4_hardcoded_key": {"id": "PY-GM-SM4-001", "title": "SM4 密钥硬编码", "severity": "HIGH", "category": "HARDCODED_KEY"},
+    "sm4_key_length": {"id": "PY-GM-SM4-002", "title": "SM4 密钥长度不符合 128 位要求", "severity": "HIGH", "category": "KEY_LENGTH"},
+    "sm4_ecb": {"id": "PY-GM-SM4-003", "title": "SM4 使用 ECB 工作模式", "severity": "HIGH", "category": "INSECURE_MODE"},
+    "sm4_fixed_iv": {"id": "PY-GM-SM4-004", "title": "SM4-CBC 使用固定 IV", "severity": "HIGH", "category": "FIXED_IV"},
+    "sm4_iv_length": {"id": "PY-GM-SM4-005", "title": "SM4-CBC IV 长度错误", "severity": "HIGH", "category": "IV_LENGTH"},
+    "sm4_order": {"id": "PY-GM-SM4-006", "title": "SM4 调用顺序错误", "severity": "HIGH", "category": "API_ORDER"}
+  },
+  "translationLimitations": "Python AST 局部类型状态检查；跨函数对象传递及所有分支上的顺序证明尚未实现。"
+}

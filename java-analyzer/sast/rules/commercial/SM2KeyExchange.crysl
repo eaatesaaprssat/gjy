@@ -1,0 +1,33 @@
+SPEC org.bouncycastle.crypto.agreement.SM2KeyExchange
+
+OBJECTS
+	org.bouncycastle.crypto.Digest digest;
+	org.bouncycastle.crypto.CipherParameters privateParams;
+	org.bouncycastle.crypto.CipherParameters publicParams;
+	int keyBits;
+	byte[] confirmationTag;
+	byte[] key;
+	byte[][] keyWithConfirmation;
+
+EVENTS
+	c1: SM2KeyExchange();
+	c2: SM2KeyExchange(digest);
+	Con := c1 | c2;
+	i1: init(privateParams);
+	Init := i1;
+	k1: key = calculateKey(keyBits, publicParams);
+	k2: keyWithConfirmation = calculateKeyWithConfirmation(keyBits, confirmationTag, publicParams);
+	Calculate := k1 | k2;
+
+ORDER
+	Con, Init, Calculate
+
+CONSTRAINTS
+	keyBits > 0;
+	callTo[c2] => instanceOf[digest, org.bouncycastle.crypto.digests.SM3Digest];
+	instanceOf[privateParams, org.bouncycastle.crypto.params.ParametersWithID];
+	instanceOf[publicParams, org.bouncycastle.crypto.params.ParametersWithID];
+
+ENSURES
+	sm2SharedKey[key] after k1;
+	sm2SharedKeyWithConfirmation[keyWithConfirmation] after k2;

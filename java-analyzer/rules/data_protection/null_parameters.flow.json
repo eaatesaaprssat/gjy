@@ -1,0 +1,12 @@
+{
+  "ID": "JAVA-REQUIRED-PARAMETERS",
+  "SPEC": "JCA required arguments",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": ["^javax\\.crypto(\\.|$)", "^java\\.security(\\.|$)"],
+  "EVENTS": {"DATA": [{"api": "^javax\\.crypto\\.Cipher\\.update:"}]},
+  "CONSTRAINTS": [
+    {"api": "^javax\\.crypto\\.Cipher\\.update:", "kind": "NON_NULL", "argumentIndex": 1, "title": "密码更新输入不能为 null", "message": "update 的数据输入明确为空引用", "expected": "传入有效数据对象"},
+    {"api": "^java\\.security\\.(MessageDigest|Signature)\\.update:", "kind": "NON_NULL", "argumentIndex": 1, "title": "摘要或签名输入不能为 null", "message": "update 的数据输入明确为空引用", "expected": "传入有效数据对象"},
+    {"api": "^java\\.security\\.MessageDigest\\.digest:", "kind": "NON_NULL", "argumentIndex": 1, "title": "摘要输入不能为 null", "message": "digest 的显式数组输入为空引用", "expected": "传入有效数组或使用无参重载"}
+  ]
+}

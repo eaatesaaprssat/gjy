@@ -1,0 +1,97 @@
+{
+  "ID": "CPP-DATA-OBJECT-STORAGE",
+  "SPEC": "cpp.securityflow.ObjectStorage",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "对象存储客户端载荷机密性检查；服务端加密策略需独立核验",
+  "IMPORTS": [
+    "(^|/)(sys/socket|winsock2|curl/curl|openssl/(ssl|bio)|amqp|mongoose|civetweb)\\.h(pp)?$",
+    "^(boost/(asio|beast)(/.*)?\\.h(pp)?|Poco/Net/.*\\.h(pp)?|QtNetwork/.*|grpc(pp)?/.*\\.h(pp)?|event2/.*\\.h)$",
+    "(^|/)(stdio|unistd|fcntl|sys/mman|windows)\\.h$",
+    "^(fstream|istream|iostream)$",
+    "(^|/)(sqlite3|mysql|libpq-fe|sql|sqlext|hiredis|mongoc/mongoc|bson/bson)\\.h$",
+    "^pqxx(/.*)?$",
+    "^soci(/.*)?$",
+    "(^|/)(openssl/(evp|aes|hmac)|sodium)\\.h$",
+    "^azure/storage/blobs(\\.hpp|/.*)$"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|credential|密钥|口令|身份证)",
+  "DOCUMENTATION": [
+    "https://learn.microsoft.com/en-us/azure/storage/blobs/quickstart-blobs-c-plus-plus"
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)^(recv|recvfrom|recvmsg|recvmmsg|SSL_read|SSL_read_ex|BIO_read|mg_read|mg_websocket_read|evbuffer_remove|uv_read|asio.*read|boost.*read|receiveBytes)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(QNetworkReply.*readAll|QIODevice.*readAll|WebSocket.*receive|http.*read)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets|fgetws)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread|readv|preadv|ReadFile|ifstream.*read|istream.*read|std::getline|getline|getdelim|mmap)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(ifstream.*(get|getline)|istream.*(get|getline)|filebuf.*sgetn)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_(blob|text|text16|int|int64|double|value)|mysql_fetch_row|mysql_fetch_lengths|PQgetvalue|redisCommand|redisvCommand|bson_iter_(utf8|binary|int32|int64|double)|pqxx.*(operator|as)|soci.*(get|fetch))",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^SQLGetData\\b",
+        "argument": 3,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^mongoc_cursor_next\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^(EVP_EncryptUpdate)$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "confidential"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "confidential"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(BlockBlobClient.*Upload(From)?|UploadFrom)",
+        "requires": [
+          "confidential"
+        ],
+        "severity": "MEDIUM",
+        "title": "对象存储上传载荷的客户端保护未证明",
+        "message": "数据流或敏感字段到达上传接口，尚未证明客户端加密；需另行核验桶端加密、授权和数据分类，不能据此认定云端明文存储"
+      }
+    ]
+  },
+  "RECOMMENDATION": "核验客户端加密或受控服务端加密及访问策略；序列化、摘要和签名不提供载荷机密性。"
+}

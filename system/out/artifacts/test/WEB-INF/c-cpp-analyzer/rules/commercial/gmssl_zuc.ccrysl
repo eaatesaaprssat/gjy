@@ -1,0 +1,21 @@
+RULE CPP-GMSSL-ZUC
+SPEC GmSSL.ZUC_CTX
+LIBRARY GmSSL
+IMPORT "(^|/)gmssl/zuc\\.h$"
+STANDARD GB/T 33133.1-2016 and GB/T 33133.2/3-2021
+POLICY WHITELIST
+START START
+ACCEPT USED FINAL
+EVENT init CALL "^(zuc_init|zuc_eea3_init|zuc_eia3_init)$" BIND receiver RECEIVER 0
+EVENT update CALL "^(zuc_generate_keystream|zuc_encrypt|zuc_eea3_update|zuc_eia3_update)$" RECEIVER 0
+EVENT final CALL "^(zuc_finish|zuc_eia3_finish)$" RECEIVER 0
+ORDER START init READY
+ORDER READY update USED
+ORDER USED update USED
+ORDER READY final FINAL
+ORDER USED final FINAL
+CONSTRAINT init ARG 1 LENGTH 16 MESSAGE "ZUC-128密钥必须为16字节"
+CONSTRAINT init ARG 1 SECURE_SOURCE MESSAGE "ZUC密钥不得硬编码或来自弱随机数"
+CONSTRAINT init ARG 2 LENGTH 16 MESSAGE "ZUC-128初始向量必须为16字节"
+CONSTRAINT init ARG 2 SECURE_SOURCE MESSAGE "ZUC初始向量不得硬编码或来自弱随机数"
+END

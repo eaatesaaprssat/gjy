@@ -1,0 +1,21 @@
+.settings-account{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.settings-account .account-avatar{width:48px;height:48px;font-size:24px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.settings-panel h2{padding-bottom:20px;border-bottom:1px solid #e8edf5;margin-bottom:22px}
+.settings-panel .form-label{font-size:16px;color:#344054;margin-bottom:9px}
+.settings-panel .form-control{font-size:16px;padding:11px 13px;border-color:#d6dfeb;border-radius:9px}
+.settings-panel .form-control::placeholder{color:#98a2b3;opacity:1;font-weight:400}
+.settings-panel .form-control:focus{border-color:#6998ff;box-shadow:0 0 0 3px #165dff16}
+.settings-panel .form-control[readonly]{background:#f0f2f5;color:#667085;cursor:default}
+.settings-panel .form-control[readonly]:focus{border-color:#d6dfeb;box-shadow:none}
+.password-match-feedback{font-size:14px;line-height:1.6;min-height:23px;margin:8px 0 0}
+.password-match-feedback.password-mismatch{color:#d92d20}
+.password-match-feedback.password-match{color:#039855}
+.settings-panel [data-password-mask]::-ms-reveal{display:none}
+.settings-panel .btn{font-size:16px;border-radius:9px;padding:10px 22px}
+.settings-hint{font-size:14px;line-height:1.75;color:#69788b;margin:9px 0 0}
+.settings-panel button[type=submit]{margin-top:16px}
+.password-field{position:relative}
+.password-field input{padding-right:64px!important}
+.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#165dff;padding:5px;font-size:14px}
+@media(max-width:1050px){.settings-grid{grid-template-columns:minmax(0,1fr)}}

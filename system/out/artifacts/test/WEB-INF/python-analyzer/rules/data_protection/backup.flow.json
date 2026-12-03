@@ -1,0 +1,46 @@
+{
+  "ID": "PY-DATA-BACKUP",
+  "SPEC": "python.securityflow.DataBackup",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "备份副本机密性、完整性和受控归档项目基线",
+  "IMPORTS": [
+    "^(builtins|io|pathlib|os|shutil|tarfile|zipfile|sqlite3|pickle|subprocess)(\\.|$)",
+    "^(sqlalchemy|django\\.db|pymysql|mysql|psycopg|psycopg2|boto3|botocore)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|credential|database|backup|dump|archive|密钥|口令|备份|导出)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "FILE",
+        "api": "(?i)open.*(read|readline|readlines)|Path.*(read_text|read_bytes)|os.*read|pickle.*load",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)cursor.*fetch|Result.*(fetch|first|one|all|scalar)|Session.*(get|execute|scalars)|Query.*(first|one|all)|objects.*(get|filter|all|values)|iterdump",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(encrypt|encrypt_and_digest|Fernet.*encrypt)",
+        "argument": 0,
+        "ensures": "backupProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(shutil.*(copy|copy2|copyfile|copytree|make_archive)|Connection.*backup|sqlite3.*backup|tarfile.*add|TarFile.*add|zipfile.*(write|writestr)|ZipFile.*(write|writestr)|pickle.*dump|upload_file|put_object)",
+        "requires": [
+          "backupProtected"
+        ],
+        "severity": "HIGH",
+        "title": "备份或归档副本可能未加密",
+        "message": "文件、数据库或对象数据进入复制、SQLite备份、压缩归档或云备份出口前未找到加密保护证据"
+      }
+    ]
+  },
+  "RECOMMENDATION": "备份副本使用AEAD/KMS加密并校验完整性；tar、zip、pickle、copy2和SQLite backup只负责复制或封装，不自动提供密码保护。"
+}

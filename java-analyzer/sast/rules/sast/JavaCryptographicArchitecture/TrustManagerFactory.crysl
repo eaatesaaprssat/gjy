@@ -1,0 +1,37 @@
+SPEC javax.net.ssl.TrustManagerFactory
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	java.lang.String algorithm;
+	java.security.KeyStore keyStore;
+	javax.net.ssl.ManagerFactoryParameters params;
+	javax.net.ssl.TrustManager[] trustManager; 
+	
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+	
+	i1: init(keyStore);
+	i2: init(params);
+	Init := i1 | i2;
+	
+	gtm1: trustManager = getTrustManagers();
+	GetTrustMng := gtm1;
+	
+ORDER
+	Get, Init, GetTrustMng?
+	
+CONSTRAINTS
+	algorithm in {"PKIX", "SunX509", "X509", "X.509"};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"PKIX", "X509", "X.509"};
+
+REQUIRES
+	generatedKeyStore[keyStore];
+	generatedManagerFactoryParameters[params];									
+															
+ENSURES
+	generatedTrustManager[this] after Init;			
+	generatedTrustManagers[trustManager] after GetTrustMng;

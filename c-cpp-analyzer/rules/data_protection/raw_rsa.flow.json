@@ -1,0 +1,30 @@
+{
+  "ID": "CPP-RSA-ARITHMETIC",
+  "SPEC": "RSA",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "(^|/)openssl/(rsa|bn)\\.h$"
+  ],
+  "EVENTS": {
+    "MOD_EXP": [
+      {
+        "api": "^BN_mod_exp(?:_mont(?:_consttime)?)?$"
+      }
+    ]
+  },
+  "RSA_COMPONENTS": {
+    "api": "^BN_mod_exp(?:_mont(?:_consttime)?)?$",
+    "parts": [
+      {
+        "index": 3,
+        "api": "^RSA_get0_[ed]$",
+        "owner": 1
+      },
+      {
+        "index": 4,
+        "api": "^RSA_get0_n$",
+        "owner": 1
+      }
+    ]
+  }
+}

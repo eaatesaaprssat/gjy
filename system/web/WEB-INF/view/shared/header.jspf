@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<header class="top-nav app-header">
+    <div class="brand-title"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>数据安全与密码应用安全自动化测评系统</div>
+    <div class="account-tools">
+        <span><i class="bi bi-person-circle" aria-hidden="true"></i>当前登录：<c:out value="${loginUser.realName}"/></span>
+        <span><i class="bi bi-calendar3" aria-hidden="true"></i><fmt:formatDate value="<%=new java.util.Date()%>" pattern="yyyy年MM月dd日"/></span>
+        <a href="${pageContext.request.contextPath}/logout" class="logout-btn"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> 退出登录</a>
+    </div>
+</header>

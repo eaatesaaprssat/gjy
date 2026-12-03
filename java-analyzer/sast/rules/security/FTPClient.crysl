@@ -1,0 +1,11 @@
+SPEC org.apache.commons.net.ftp.FTPClient
+
+FORBIDDEN
+	FTPClient();
+
+EVENTS
+	c1: FTPClient();
+	Construct := c1;
+
+ORDER
+	Construct

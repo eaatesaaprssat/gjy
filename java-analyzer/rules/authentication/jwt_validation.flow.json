@@ -1,0 +1,53 @@
+{
+  "ID": "JAVA-JWT-VALIDATION",
+  "SPEC": "JJWT / Auth0 java-jwt",
+  "CATEGORY": "JWT_VALIDATION",
+  "IMPORTS": [
+    "^io\\.jsonwebtoken(\\.|$)",
+    "^com\\.auth0\\.jwt(\\.|$)"
+  ],
+  "EVENTS": {
+    "DECODE": [
+      {
+        "api": "^com\\.auth0\\.jwt\\.JWT\\.decode:"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "^parse(?:ClaimsJwt|UnsecuredClaims)$",
+      "kind": "FORBIDDEN_CALL",
+      "title": "使用无签名 JWT 解析接口",
+      "message": "该接口读取无签名 Claims，请核实身份认证场景是否要求签名",
+      "severity": "MEDIUM",
+      "receiverType": "^io\\.jsonwebtoken\\..*\\.parse(ClaimsJwt|UnsecuredClaims):",
+      "receiverFactory": "^io\\.jsonwebtoken\\.Jwts\\.parser(?:Builder)?:",
+      "builderSteps": [
+        "build",
+        "unsecured"
+      ]
+    },
+    {
+      "api": "^com\\.auth0\\.jwt\\.algorithms\\.Algorithm\\.none:",
+      "kind": "FORBIDDEN_CALL",
+      "title": "JWT 使用 none 算法",
+      "message": "JWT 配置为无签名算法",
+      "severity": "HIGH"
+    }
+  ],
+  "JWT_CLAIMS": {
+    "decode": {
+      "api": "^com\\.auth0\\.jwt\\.JWT\\.decode:"
+    },
+    "read": {
+      "api": "^com\\.auth0\\.jwt\\.interfaces\\.(?:DecodedJWT|Payload)\\.get(?:Claim|Claims|Subject|Issuer|Audience|ExpiresAt):"
+    },
+    "verify": {
+      "api": "^com\\.auth0\\.jwt\\.(?:interfaces\\.)?JWTVerifier\\.verify:"
+    },
+    "receiver": 0,
+    "verifiedArgument": 1,
+    "token": 1,
+    "acceptToken": true
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "ID": "PY-SEM-HASHLIB",
+  "SPEC": "hashlib",
+  "LIBRARY": "hashlib",
+  "IMPORTS": [
+    "hashlib.md5",
+    "hashlib.sha1",
+    "hashlib.new",
+    "hashlib.*",
+    "hashlib.sha224",
+    "hashlib.sha256",
+    "hashlib.sha384",
+    "hashlib.sha512",
+    "hashlib.sha3_224",
+    "hashlib.sha3_256",
+    "hashlib.sha3_384",
+    "hashlib.sha3_512",
+    "hashlib.blake2b",
+    "hashlib.blake2s"
+  ],
+  "OBJECTS": {
+    "digest": "Hash"
+  },
+  "EVENTS": {
+    "weak": [
+      {
+        "api": "^hashlib\\.(md5|sha1)$",
+        "bind": "return"
+      }
+    ],
+    "named": [
+      {
+        "api": "^hashlib\\.new$",
+        "bind": "return"
+      }
+    ],
+    "use": [
+      {
+        "method": "^(update|digest|hexdigest|copy)$"
+      }
+    ],
+    "strong": [
+      {
+        "api": "^hashlib\\.(sha(?:224|256|384|512)|sha3_(224|256|384|512)|blake2[bs])$",
+        "bind": "return"
+      }
+    ]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": [
+      "OPEN"
+    ],
+    "transitions": [
+      [
+        "START",
+        "weak",
+        "OPEN"
+      ],
+      [
+        "START",
+        "named",
+        "OPEN"
+      ],
+      [
+        "OPEN",
+        "use",
+        "OPEN"
+      ],
+      [
+        "START",
+        "strong",
+        "OPEN"
+      ]
+    ],
+    "reportIncomplete": false
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "weak",
+      "kind": "forbidden",
+      "message": "安全用途禁止 MD5 和 SHA-1",
+      "equivalentAstRule": "PY-CRYPTO-001"
+    },
+    {
+      "event": "named",
+      "kind": "digestNameForbidden",
+      "argument": 0,
+      "keyword": "name",
+      "values": [
+        "md4",
+        "md5",
+        "sha1"
+      ],
+      "allowUnknown": true,
+      "message": "安全用途禁止 MD4、MD5 和 SHA-1",
+      "equivalentAstRule": "PY-CRYPTO-001"
+    },
+    {
+      "event": "weak",
+      "kind": "passwordInput",
+      "argument": 0,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    },
+    {
+      "event": "named",
+      "kind": "passwordInput",
+      "argument": 1,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    },
+    {
+      "event": "strong",
+      "kind": "passwordInput",
+      "argument": 0,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    }
+  ],
+  "REQUIRES": [],
+  "ENSURES": []
+}

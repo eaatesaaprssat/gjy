@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.1",
+  "engine": "java-security-flow-analyzer",
+  "status": "SUCCESS",
+  "message": "Java Joern数据保护与身份鉴别分析完成",
+  "analysisMode": "JOERN_JAVASRC_CPG+CRYSL_SECURITY_FLOW",
+  "project": "E:\\ideal\\project\\crypto\\.analysis-work\\async-evaluation-18110985512134532898\\java",
+  "filesDiscovered": 1,
+  "filesScanned": 1,
+  "filesSkippedByLibraryFilter": 0,
+  "filterMode": "SECURITY_FLOW_SPEC_IMPORT",
+  "fileRuleMatches": {
+    "E:\\ideal\\project\\crypto\\.analysis-work\\async-evaluation-18110985512134532898\\java\\Probe.java": [
+      "JAVA-DATA-BACKUP",
+      "JAVA-DATA-CACHE",
+      "JAVA-DATA-EXPORT",
+      "JAVA-DATA-OBJECT-STORAGE",
+      "JAVA-DATA-STORAGE",
+      "JAVA-DATA-TRANSPORT"
+    ]
+  },
+  "semanticRuleCount": 6,
+  "cpgStatus": "SUCCESS",
+  "cpgMessage": "Joern Java CPG和安全流事实导出完成",
+  "cpgStats": {
+    "parseSeconds": 11.216,
+    "querySeconds": 14.385,
+    "methodCount": 9,
+    "callCount": 9,
+    "callEdgeCount": 9,
+    "cfgEdgeCount": 23,
+    "ddgEdgeCount": 50,
+    "dataflowStatus": "SUCCESS",
+    "dataflowMessage": "",
+    "graphKinds": [
+      "AST",
+      "CFG",
+      "CALL_GRAPH",
+      "DDG_REACHING_DEF"
+    ]
+  },
+  "cpgArtifacts": {
+    "cpg": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-26-1796022917851\\joern-java-cpg\\cpg.bin",
+    "facts": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-26-1796022917851\\joern-java-cpg\\java-security-flow-facts.json",
+    "parseLog": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-26-1796022917851\\joern-java-cpg\\joern-parse.log",
+    "queryLog": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-26-1796022917851\\joern-java-cpg\\joern-java-security-query.log"
+  },
+  "protocolStats": {
+    "securityFlowRuleCount": 6,
+    "securityFlowFindingCount": 0,
+    "dataPathCount": 0,
+    "protectedDataPathCount": 0,
+    "authenticationSuccessCount": 0,
+    "ddgEdgeCount": 50
+  },
+  "findingCount": 0,
+  "ruleStats": {},
+  "algorithmStats": {},
+  "findings": [],
+  "parseErrors": [],
+  "timings": {
+    "sourceDiscoverySeconds": 0.003,
+    "ruleLoadingSeconds": 0.004,
+    "importFilteringSeconds": 0.002,
+    "sourceStagingSeconds": 0.006,
+    "joernTotalSeconds": 25.626,
+    "securityFlowAnalysisSeconds": 0.02,
+    "joernParseSeconds": 11.216,
+    "joernQuerySeconds": 14.385,
+    "totalSeconds": 25.662
+  },
+  "sensitiveData": {
+    "status": "NO_CATALOG",
+    "traces": []
+  },
+  "governance": {
+    "inventory": [],
+    "status": "UNPROVEN",
+    "coverageGaps": [
+      "未提供权限基线，角色合理性与入口覆盖未证明",
+      "未提供密钥台账与审计证据，生命周期未证明"
+    ]
+  }
+}

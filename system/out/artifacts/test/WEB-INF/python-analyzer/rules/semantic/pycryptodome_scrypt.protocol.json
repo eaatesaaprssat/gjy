@@ -1,0 +1,13 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-SCRYPT", "SPEC": "Crypto.Protocol.KDF.scrypt", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"password": "bytes", "salt": "bytes"},
+  "EVENTS": {"derive": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Protocol\\.KDF\\.scrypt$", "bind": "call"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "derive", "FINAL"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "derive", "kind": "argumentMinLength", "argument": 1, "keyword": "salt", "minimum": 16, "message": "scrypt盐至少应为16字节"},
+    {"event": "derive", "kind": "secureSource", "argument": 1, "keyword": "salt", "message": "scrypt盐应随机生成且不得固定"},
+    {"event": "derive", "kind": "argumentMin", "argument": 3, "keyword": "N", "minimum": 16384, "message": "scrypt参数N不得低于2^14"}
+  ],
+  "REQUIRES": ["N必须为2的幂"], "ENSURES": ["keyDerived"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/protocol/kdf.html"
+}

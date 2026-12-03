@@ -1,0 +1,11 @@
+{
+  "ID": "PY-SEM-GMSSL-SM9-SIGN-USER-KEY", "SPEC": "gmssl.Sm9SignKey", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 41389-2022 6.3.1c,6.4.1", "requirements": "用户签名私钥由签名主私钥、ID及hid=1产生"},
+  "OBJECTS": {"key": "Sm9SignKey"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm9SignKey$", "bind": "return"}], "fromExtract": [{"method": "^extract_key$", "bind": "return", "fromSpec": "Sm9SignMasterKey"}], "importPrivate": [{"method": "^import_encrypted_private_key_info_pem$"}], "exportPrivate": [{"method": "^export_encrypted_private_key_info_pem$"}], "getId": [{"method": "^get_id$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "create", "EMPTY"], ["START", "fromExtract", "READY"], ["EMPTY", "importPrivate", "READY"], ["READY", "exportPrivate", "READY"], ["READY", "getId", "READY"]], "reportIncomplete": true},
+  "CONSTRAINTS": [{"event": "create", "kind": "argumentMinLength", "argument": 0, "minimum": 1, "message": "Sm9SignKey用户ID不能为空"}, {"event": "importPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导入SM9用户签名私钥必须提供口令"}, {"event": "exportPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导出SM9用户签名私钥必须使用口令保护"}],
+  "REQUIRES": [],
+  "ENSURES": [{"predicate": "sm9SignUserKey", "arguments": ["this"], "after": ["fromExtract", "importPrivate"]}],
+  "NEGATES": [], "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

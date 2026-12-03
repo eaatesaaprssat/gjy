@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-PKCS1V15-CIPHER", "SPEC": "Crypto.Cipher.PKCS1_v1_5", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"cipher": "PKCS115_Cipher"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Cipher\\.PKCS1_v1_5\\.new$", "bind": "return"}]},
+  "ORDER": {"start": "START", "accepting": ["BLOCKED"], "transitions": [["START", "create", "BLOCKED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "create", "kind": "forbidden", "message": "RSA PKCS#1 v1.5加密易受填充预言攻击，新代码应使用OAEP"}],
+  "REQUIRES": ["迁移到PKCS1_OAEP"], "ENSURES": [],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/cipher/pkcs1_v1_5.html"
+}

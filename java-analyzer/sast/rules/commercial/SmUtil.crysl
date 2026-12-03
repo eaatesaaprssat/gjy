@@ -1,0 +1,41 @@
+SPEC cn.hutool.crypto.SmUtil
+
+OBJECTS
+	cn.hutool.crypto.asymmetric.SM2 sm2;
+	cn.hutool.crypto.digest.SM3 sm3;
+	java.lang.String privateKeyString;
+	java.lang.String publicKeyString;
+	byte[] privateKey;
+	byte[] publicKey;
+	java.security.PrivateKey privateKeyObject;
+	java.security.PublicKey publicKeyObject;
+	org.bouncycastle.crypto.params.ECPrivateKeyParameters privateParams;
+	org.bouncycastle.crypto.params.ECPublicKeyParameters publicParams;
+	byte[] sm4Key;
+	cn.hutool.crypto.symmetric.SM4 sm4;
+
+EVENTS
+	s21: sm2 = sm2();
+	s22: sm2 = sm2(privateKeyString, publicKeyString);
+	s23: sm2 = sm2(privateKey, publicKey);
+	s24: sm2 = sm2(privateKeyObject, publicKeyObject);
+	s25: sm2 = sm2(privateParams, publicParams);
+	SM2Factory := s21 | s22 | s23 | s24 | s25;
+	s31: sm3 = sm3();
+	SM3Factory := s31;
+	s40: sm4 = sm4();
+	s41: sm4 = sm4(sm4Key);
+	SM4Factory := s40 | s41;
+	Factory := SM2Factory | SM3Factory | SM4Factory;
+
+ORDER
+	Factory+
+
+CONSTRAINTS
+	callTo[s41] => length[sm4Key] >= 16;
+	callTo[s41] => length[sm4Key] <= 16;
+
+ENSURES
+	generatedHutoolSM2[sm2] after SM2Factory;
+	generatedHutoolSM3[sm3] after SM3Factory;
+	generatedHutoolSM4[sm4] after SM4Factory;

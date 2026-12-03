@@ -1,0 +1,15 @@
+SPEC org.bouncycastle.crypto.digests.MD5Digest
+
+FORBIDDEN
+    MD5Digest();
+    MD5Digest(byte[]);
+    MD5Digest(org.bouncycastle.crypto.digests.MD5Digest);
+    MD5Digest(org.bouncycastle.crypto.CryptoServicePurpose);
+
+EVENTS
+    c1: MD5Digest();
+    c2: MD5Digest(_);
+    Construct := c1 | c2;
+
+ORDER
+    Construct

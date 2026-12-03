@@ -1,0 +1,66 @@
+{
+  "ID": "CPP-DATA-BACKUP",
+  "SPEC": "cpp.securityflow.DataBackup",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "备份副本机密性、完整性和受控归档项目基线",
+  "IMPORTS": [
+    "(^|/)(stdio|unistd|fcntl|windows|sqlite3|archive|zip)\\.h(pp)?$",
+    "^(filesystem|fstream|iostream)$",
+    "^(boost/filesystem.*|rocksdb/utilities/backup_engine.*|leveldb/.*)$",
+    "(^|/)(openssl/(evp|aes|hmac)|sodium)\\.h$"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|credential|database|backup|dump|archive|密钥|口令|备份|导出)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread|ifstream.*read|std::getline)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_|mysql_fetch_row|PQgetvalue|SQLGetData)",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^EVP_EncryptUpdate$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "backupProtected"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "backupProtected"
+      },
+      {
+        "api": "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$",
+        "inputArgumentIndex": 3,
+        "outputArgumentIndex": 1,
+        "ensures": "backupProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(sqlite3_backup_(init|step)|filesystem.*copy|copy_file|copy_file_range|CopyFile|CopyFileEx|archive_write_data|zip_file_add|zip_source_buffer|BackupEngine.*CreateNewBackup|Checkpoint.*CreateCheckpoint)",
+        "requires": [
+          "backupProtected"
+        ],
+        "severity": "HIGH",
+        "title": "备份或归档副本可能未加密",
+        "message": "文件或数据库数据进入文件复制、SQLite在线备份、归档或数据库备份引擎前未找到加密保护证据"
+      }
+    ]
+  },
+  "RECOMMENDATION": "备份副本使用AEAD/KMS加密并校验完整性；文件复制、SQLite backup、libarchive和ZIP本身不代表已加密。"
+}

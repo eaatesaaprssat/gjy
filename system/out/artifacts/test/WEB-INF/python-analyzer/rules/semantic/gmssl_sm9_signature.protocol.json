@@ -1,0 +1,21 @@
+{
+  "ID": "PY-SEM-GMSSL-SM9-SIGNATURE", "SPEC": "gmssl.Sm9Signature", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 41389-2022 6.4", "requirements": "签名使用用户签名私钥；验签使用签名主公钥、签名者ID、消息和签名；签名/验签模式必须匹配", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"signature": "Sm9Signature"},
+  "EVENTS": {"createSign": [{"api": "(^|\\.)(gmssl\\.)?Sm9Signature$", "bind": "return", "when": {"argument": 0, "keyword": "sign", "allowed": [true], "sourceContains": ["DO_SIGN"]}}], "createVerify": [{"api": "(^|\\.)(gmssl\\.)?Sm9Signature$", "bind": "return", "when": {"argument": 0, "keyword": "sign", "allowed": [false], "sourceContains": ["DO_VERIFY"]}}], "createDefaultSign": [{"api": "(^|\\.)(gmssl\\.)?Sm9Signature$", "bind": "return", "when": {"argument": 0, "keyword": "sign", "ifMissing": true}}], "createUnknown": [{"api": "(^|\\.)(gmssl\\.)?Sm9Signature$", "bind": "return", "when": {"argument": 0, "keyword": "sign", "ifUnknown": true}}], "update": [{"method": "^update$"}], "sign": [{"method": "^sign$", "binds": {"key": {"argument": 0}}}], "verify": [{"method": "^verify$", "binds": {"master": {"argument": 1}, "signerId": {"argument": 2}}}], "reset": [{"method": "^reset$"}]},
+  "ORDER": {"start": "START", "accepting": ["SIGN_FINAL", "VERIFY_FINAL", "UNKNOWN_FINAL"], "transitions": [["START", "createSign", "SIGN_EMPTY"], ["START", "createVerify", "VERIFY_EMPTY"], ["START", "createDefaultSign", "SIGN_EMPTY"], ["START", "createUnknown", "UNKNOWN_EMPTY"], ["SIGN_EMPTY", "update", "SIGN_DATA"], ["SIGN_DATA", "update", "SIGN_DATA"], ["VERIFY_EMPTY", "update", "VERIFY_DATA"], ["VERIFY_DATA", "update", "VERIFY_DATA"], ["UNKNOWN_EMPTY", "update", "UNKNOWN_DATA"], ["UNKNOWN_DATA", "update", "UNKNOWN_DATA"], ["SIGN_DATA", "sign", "SIGN_FINAL"], ["VERIFY_DATA", "verify", "VERIFY_FINAL"], ["UNKNOWN_DATA", "sign", "UNKNOWN_FINAL"], ["UNKNOWN_DATA", "verify", "UNKNOWN_FINAL"], ["SIGN_FINAL", "reset", "SIGN_EMPTY"], ["VERIFY_FINAL", "reset", "VERIFY_EMPTY"], ["UNKNOWN_FINAL", "reset", "UNKNOWN_EMPTY"]], "reportIncomplete": true},
+  "CONSTRAINTS": [{"event": "verify", "kind": "argumentMinLength", "argument": 2, "minimum": 1, "message": "SM9验签必须提供非空签名方标识"}, {"event": "createUnknown", "kind": "argumentAllowed", "argument": 0, "keyword": "sign", "allowed": [true, false, "DO_SIGN", "DO_VERIFY", "gmssl.DO_SIGN", "gmssl.DO_VERIFY"], "message": "Sm9Signature模式必须可证明为DO_SIGN或DO_VERIFY", "unknownMessage": "无法证明Sm9Signature构造模式，因而无法确定后续应调用sign还是verify"}],
+  "REQUIRES": [
+    {"predicate": "sm9SignUserKey", "arguments": [{"binding": "key"}], "after": "sign", "message": "SM9签名必须使用由签名主私钥提取或安全导入的用户签名私钥"},
+    {"predicate": "sm9SignMasterPublic", "arguments": [{"binding": "master"}], "after": "verify", "message": "SM9验签必须使用已生成或导入的签名主公钥"}
+  ],
+  "ENSURES": [
+    {"predicate": "sm9SignatureCompleted", "arguments": ["this"], "after": "sign"},
+    {"predicate": "sm9SignatureVerified", "arguments": ["this"], "after": "verify"}
+  ],
+  "NEGATES": [
+    {"predicate": "sm9SignatureCompleted", "arguments": ["this"], "after": "reset"},
+    {"predicate": "sm9SignatureVerified", "arguments": ["this"], "after": "reset"}
+  ],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

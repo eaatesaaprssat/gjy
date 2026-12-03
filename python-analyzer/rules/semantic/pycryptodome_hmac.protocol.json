@@ -1,0 +1,16 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-HMAC", "SPEC": "Crypto.Hash.HMAC", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"context": "HMAC", "key": "bytes"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Hash\\.HMAC\\.new$", "bind": "return"}], "update": [{"method": "^update$"}], "digest": [{"method": "^(digest|hexdigest)$"}], "verify": [{"method": "^(verify|hexverify)$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "digest", "FINAL"], ["OPEN", "verify", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentMinLength", "argument": 0, "keyword": "key", "minimum": 16, "message": "HMAC密钥至少应为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "keyword": "key", "message": "HMAC密钥不得硬编码或使用弱随机数"},
+    {"event": "create", "kind": "argumentSourceAllowedContains", "argument": 2, "keyword": "digestmod", "values": ["SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"], "disallowed": ["MD5", "SHA1"], "message": "HMAC哈希必须属于SHA-256及以上白名单"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "Crypto.Hash.HMAC 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "update", "kind": "argumentNotNone", "argument": 0, "keyword": "msg", "message": "Crypto.Hash.HMAC 的 update 参数 msg 不能为 None 或缺失"},
+    {"event": "verify", "kind": "argumentNotNone", "argument": 0, "keyword": "mac_tag", "message": "Crypto.Hash.HMAC 的 verify 参数 mac_tag 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["接收方必须调用verify而不是直接比较MAC"], "ENSURES": ["messageAuthenticated"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/hash/hmac.html"
+}

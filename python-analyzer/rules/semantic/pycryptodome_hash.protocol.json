@@ -1,0 +1,10 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-HASH", "SPEC": "Crypto.Hash", "LIBRARY": "PyCryptodome",
+  "IMPORTS": ["Crypto.Hash.MD2", "Crypto.Hash.MD4", "Crypto.Hash.MD5", "Crypto.Hash.SHA1", "Crypto.Hash.RIPEMD160", "Crypto.Hash.*"],
+  "OBJECTS": {"context": "HashObject"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Hash\\.(?!HMAC|CMAC|KMAC|Poly1305)[A-Za-z0-9_]+\\.new$", "bind": "return"}], "update": [{"method": "^update$"}], "digest": [{"method": "^(digest|hexdigest)$"}]},
+  "ORDER": {"start": "START", "accepting": ["OPEN", "FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "digest", "FINAL"], ["FINAL", "digest", "FINAL"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "create", "kind": "apiForbiddenContains", "values": [".MD2.", ".MD4.", ".MD5.", ".SHA1.", ".RIPEMD160."], "message": "安全用途不得采用PyCryptodome的旧哈希算法"}],
+  "REQUIRES": ["安全用途采用SHA-256/SHA-3或更强算法"], "ENSURES": ["digestProduced"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/hash/hash.html"
+}

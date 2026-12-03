@@ -1,0 +1,13 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside class="app-sidebar" aria-label="系统导航">
+    <nav class="sidebar-menu">
+        <a href="${pageContext.request.contextPath}/dashboard" class="menu-item ${activeNav == 'dashboard' ? 'active' : ''}"><i class="bi bi-speedometer2" aria-hidden="true"></i>首页驾驶舱</a>
+        <a href="${pageContext.request.contextPath}/bizSystem" class="menu-item ${activeNav == 'bizSystem' ? 'active' : ''}"><i class="bi bi-pc-display" aria-hidden="true"></i>业务系统管理</a>
+        <a href="${pageContext.request.contextPath}/evalTask" class="menu-item ${activeNav == 'evalTask' ? 'active' : ''}"><i class="bi bi-list-task" aria-hidden="true"></i>测评任务管理</a>
+        <a href="${pageContext.request.contextPath}/standardRule" class="menu-item ${activeNav == 'standardRule' ? 'active' : ''}"><i class="bi bi-book" aria-hidden="true"></i>标准规则库</a>
+        <a href="${pageContext.request.contextPath}/privacyCompliance" class="menu-item ${activeNav == 'privacyCompliance' ? 'active' : ''}"><i class="bi bi-clipboard2-check" aria-hidden="true"></i>隐私政策合规检测</a>
+        <a href="${pageContext.request.contextPath}/riskAlarm" class="menu-item ${activeNav == 'riskAlarm' ? 'active' : ''}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>风险告警处置</a>
+        <a href="${pageContext.request.contextPath}/evalReport" class="menu-item ${activeNav == 'evalReport' ? 'active' : ''}"><i class="bi bi-file-text" aria-hidden="true"></i>测评报告</a>
+        <a href="${pageContext.request.contextPath}/systemManagement" class="menu-item ${activeNav == 'systemManagement' ? 'active' : ''}"><i class="bi bi-gear" aria-hidden="true"></i>系统管理</a>
+    </nav>
+</aside>

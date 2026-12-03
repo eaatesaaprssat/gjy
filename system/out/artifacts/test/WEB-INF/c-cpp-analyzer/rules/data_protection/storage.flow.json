@@ -1,0 +1,100 @@
+{
+  "ID": "CPP-DATA-STORAGE",
+  "SPEC": "cpp.securityflow.DataAtRest",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据存储机密性、口令不可逆保护和完整性项目基线",
+  "IMPORTS": [
+    "(^|/)(sys/socket|winsock2|curl/curl|openssl/(ssl|bio)|amqp|mongoose|civetweb)\\.h(pp)?$",
+    "^(boost/(asio|beast)(/.*)?\\.h(pp)?|Poco/Net/.*\\.h(pp)?|QtNetwork/.*|grpc(pp)?/.*\\.h(pp)?|event2/.*\\.h)$",
+    "(^|/)(stdio|unistd|fcntl|sys/mman|windows)\\.h$",
+    "^(fstream|istream|iostream)$",
+    "(^|/)(sqlite3|mysql|libpq-fe|sql|sqlext|hiredis|mongoc/mongoc|bson/bson)\\.h$",
+    "^pqxx(/.*)?$",
+    "^soci(/.*)?$",
+    "(^|/)(openssl/(evp|aes|hmac)|sodium)\\.h$"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|credential|密钥|口令|身份证)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)^(recv|recvfrom|recvmsg|recvmmsg|SSL_read|SSL_read_ex|BIO_read|mg_read|mg_websocket_read|evbuffer_remove|uv_read|asio.*read|boost.*read|receiveBytes)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(QNetworkReply.*readAll|QIODevice.*readAll|WebSocket.*receive|http.*read)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets|fgetws)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread|readv|preadv|ReadFile|ifstream.*read|istream.*read|std::getline|getline|getdelim|mmap)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(ifstream.*(get|getline)|istream.*(get|getline)|filebuf.*sgetn)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_(blob|text|text16|int|int64|double|value)|mysql_fetch_row|mysql_fetch_lengths|PQgetvalue|redisCommand|redisvCommand|bson_iter_(utf8|binary|int32|int64|double)|pqxx.*(operator|as)|soci.*(get|fetch))",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^SQLGetData\\b",
+        "argument": 3,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^mongoc_cursor_next\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^EVP_EncryptUpdate$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "encryptedOrHashed"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "encryptedOrHashed"
+      },
+      {
+        "api": "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$",
+        "inputArgumentIndex": 3,
+        "outputArgumentIndex": 1,
+        "ensures": "encryptedOrHashed"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(fwrite|fprintf|write|sqlite3_bind|sqlite3_step|mysql_stmt_execute|PQexec|redisCommand)",
+        "argument": 1,
+        "requires": [
+          "encryptedOrHashed"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文写入存储",
+        "message": "未证明敏感数据写入文件、数据库或缓存前经过加密/口令哈希"
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感业务数据使用AEAD/KMS加密；口令使用Argon2、scrypt、PBKDF2或libsodium pwhash；禁止明文日志。"
+}

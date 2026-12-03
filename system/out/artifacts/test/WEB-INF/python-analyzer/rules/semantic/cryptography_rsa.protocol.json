@@ -1,0 +1,21 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-RSA",
+  "SPEC": "cryptography.RSAPrivateKey",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"privateKey": "RSAPrivateKey"},
+  "EVENTS": {
+    "create": [{"api": ".*\\.rsa\\.generate_private_key$", "bind": "return"}],
+    "sign": [{"method": "^sign$"}], "decrypt": [{"method": "^decrypt$"}],
+    "publicKey": [{"method": "^public_key$"}], "serialize": [{"method": "^private_bytes$"}]
+  },
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "create", "READY"], ["READY", "sign", "READY"], ["READY", "decrypt", "READY"], ["READY", "publicKey", "READY"], ["READY", "serialize", "READY"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentAllowed", "argument": 0, "keyword": "public_exponent", "allowed": [65537], "message": "RSA公钥指数应为65537"},
+    {"event": "create", "kind": "argumentMin", "argument": 1, "keyword": "key_size", "minimum": 2048, "message": "RSA密钥长度不得低于2048位"},
+    {"event": "decrypt", "kind": "argumentContains", "argument": 1, "values": ["OAEP"], "message": "RSA解密应使用OAEP填充"},
+    {"event": "sign", "kind": "argumentSourceAllowedContains", "argument": 2, "values": ["SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"], "disallowed": ["MD5", "SHA1"], "message": "RSA签名哈希必须属于SHA-256及以上白名单"},
+    {"event": "serialize", "kind": "argumentSourceAllowedContains", "argument": 2, "values": ["BestAvailableEncryption"], "message": "RSA私钥序列化必须使用BestAvailableEncryption"}
+  ],
+  "REQUIRES": ["加密使用OAEP；签名优先PSS；私钥导出加密"], "ENSURES": ["rsaKeyReady"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/asymmetric/rsa/"
+}

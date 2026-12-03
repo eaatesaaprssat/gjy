@@ -1,0 +1,186 @@
+{
+  "ID": "JAVA-KEY-LIFECYCLE",
+  "SPEC": "AWS KMS",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "^software\\.amazon\\.awssdk\\.services\\.kms(\\.|$)"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "DESTROY"
+    ],
+    "external": [
+      "AWS生成的托管密钥由服务维护持久性与恢复，需核验KMS与审计配置",
+      "导入材料的备份与恢复责任由客户承担，需要外部台账"
+    ],
+    "knownKeysOnly": false,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    },
+    "importedRequires": [
+      "BACKUP",
+      "RESTORE"
+    ],
+    "reimportRestores": true
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:createKey):",
+      "state": "GENERATE_REQUESTED",
+      "client": 0,
+      "result": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:disableKey):",
+      "state": "DISABLED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:enableKey):",
+      "state": "ENABLED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:scheduleKeyDeletion):",
+      "state": "PENDING_DELETION",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:cancelKeyDeletion):",
+      "state": "CANCEL_DELETION",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:rotateKeyOnDemand):",
+      "state": "ROTATE_REQUESTED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:enableKeyRotation):",
+      "state": "ROTATION_CONFIGURED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:disableKeyRotation):",
+      "state": "ROTATION_DISABLED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:importKeyMaterial):",
+      "state": "IMPORT_REQUESTED",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:deleteImportedKeyMaterial):",
+      "state": "MATERIAL_ABSENT",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    },
+    {
+      "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:encrypt|decrypt|sign|generateDataKey|generateMac):",
+      "state": "USE",
+      "client": 0,
+      "key": 1,
+      "builder": true
+    }
+  ],
+  "KEY_ACCESSORS": [
+    "keyId",
+    "keyMetadata"
+  ],
+  "DOCUMENTATION": [
+    "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html",
+    "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-on-demand.html",
+    "https://docs.aws.amazon.com/kms/latest/cryptographic-details/durability-protection.html"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:createKey):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:disableKey):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:enableKey):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:scheduleKeyDeletion):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:cancelKeyDeletion):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:rotateKeyOnDemand):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:enableKeyRotation):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:disableKeyRotation):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:importKeyMaterial):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:deleteImportedKeyMaterial):"
+      },
+      {
+        "api": "^software\\.amazon\\.awssdk\\.services\\.kms\\.KmsClient\\.(?:encrypt|decrypt|sign|generateDataKey|generateMac):"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "ID": "PY-SEM-GMSSL-SM4-BLOCK", "SPEC": "gmssl.Sm4", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 32907-2016 4-5", "requirements": "SM4密钥=128比特，分组=128比特；GmSSL Sm4(key, encrypt)后逐分组encrypt", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"cipher": "Sm4"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm4$", "bind": "return"}], "block": [{"method": "^encrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "block", "USED"], ["USED", "block", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "block", "kind": "reviewUsage", "message": "直接调用SM4单分组原语。同一密钥下相同输入产生相同输出；若直接用于业务明文加密，则违反项目的ECB禁用策略", "basis": "项目业务数据加密策略"},
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4密钥必须为16字节", "basis": "GB/T 32907-2016 4-5"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "SM4密钥必须来自密码安全随机源或受控密钥管理", "basis": "项目白名单安全策略"},
+    {"event": "create", "kind": "argumentAllowed", "argument": 1, "allowed": [true, false, "DO_ENCRYPT", "DO_DECRYPT", "gmssl.DO_ENCRYPT", "gmssl.DO_DECRYPT"], "message": "Sm4第二参数必须明确指定DO_ENCRYPT/DO_DECRYPT布尔模式", "unknownMessage": "无法证明Sm4加解密模式为DO_ENCRYPT或DO_DECRYPT", "basis": "GmSSL-Python Sm4 API"},
+    {"event": "block", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4底层接口每次只能处理16字节分组", "basis": "GB/T 32907-2016 4和GmSSL-Python API"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "gmssl.Sm4 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "block", "kind": "argumentNotNone", "argument": 0, "keyword": "block", "message": "gmssl.Sm4 的 block 参数 block 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["底层单分组接口仅用于协议构件；普通业务优先使用Sm4Gcm"], "ENSURES": ["sm4BlockProcessed"],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

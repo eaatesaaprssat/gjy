@@ -1,0 +1,21 @@
+{
+  "ID": "PY-SEM-ZUC-128-EEA3-PROFILE", "SPEC": "ZUC 128-EEA3 canonical Python profile", "LIBRARY": "compatible Python ZUC libraries", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD", "standard": "GB/T 33133.2-2021 5及附录A", "requirements": "CK=128比特；COUNT=32比特；BEARER=5比特；DIRECTION=1比特；LENGTH=32比特字段；输出与输入均为LENGTH比特", "implementationStatus": "GmSSL-Python当前不提供EEA3 API；仅当项目调用命名为eea3/zuc_eea3的兼容接口时匹配"},
+  "OBJECTS": {"ck": "bytes", "count": "uint32", "bearer": "uint5", "direction": "bit", "length": "uint32", "ibs": "bits"},
+  "EVENTS": {"apply": [{"api": ".*\\.(zuc_eea3|eea3)$|^(zuc_eea3|eea3)$", "bind": "call"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "apply", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "apply", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "128-EEA3保密性密钥CK必须为16字节", "basis": "GB/T 33133.2-2021 表1"},
+    {"event": "apply", "kind": "secureSource", "argument": 0, "message": "CK必须来自密码安全随机源或受控密钥管理"},
+    {"event": "apply", "kind": "argumentMin", "argument": 1, "minimum": 0, "message": "COUNT必须是0..2^32-1"},
+    {"event": "apply", "kind": "argumentMax", "argument": 1, "maximum": 4294967295, "message": "COUNT必须是32比特无符号整数"},
+    {"event": "apply", "kind": "argumentMin", "argument": 2, "minimum": 0, "message": "BEARER必须是0..31"},
+    {"event": "apply", "kind": "argumentMax", "argument": 2, "maximum": 31, "message": "BEARER必须是5比特值"},
+    {"event": "apply", "kind": "argumentAllowed", "argument": 3, "allowed": [0, 1], "message": "DIRECTION必须是1比特值0或1"},
+    {"event": "apply", "kind": "argumentMin", "argument": 4, "minimum": 1, "message": "LENGTH必须是正的32比特长度字段"},
+    {"event": "apply", "kind": "argumentMax", "argument": 4, "maximum": 4294967295, "message": "LENGTH必须可由32比特字段表示"},
+    {"event": "apply", "kind": "argumentPresent", "argument": 5, "message": "必须提供长度为LENGTH比特的输入IBS"}
+  ],
+  "REQUIRES": ["接口形参顺序采用本系统规范(key,count,bearer,direction,length,data)；非此签名的第三方库需新增适配规则"],
+  "ENSURES": ["输出OBS长度等于LENGTH比特"], "DOCUMENTATION": "GB/T 33133.2-2021"
+}

@@ -1,0 +1,28 @@
+SPEC com.auth0.jwt.interfaces.Verification
+
+OBJECTS
+	java.lang.String issuer;
+	java.lang.String subject;
+	java.lang.String[] audience;
+	com.auth0.jwt.JWTVerifier verifier;
+
+FORBIDDEN
+	ignoreIssuedAt();
+
+EVENTS
+	i1: withIssuer(issuer);
+	s1: withSubject(subject);
+	a1: withAudience(audience);
+	ClaimsPolicy := i1 | s1 | a1;
+
+	b1: verifier = build();
+	Build := b1;
+
+ORDER
+	ClaimsPolicy*, Build
+
+REQUIRES
+	configuredJwtVerification[this];
+
+ENSURES
+	generatedJwtVerifier[verifier] after Build;

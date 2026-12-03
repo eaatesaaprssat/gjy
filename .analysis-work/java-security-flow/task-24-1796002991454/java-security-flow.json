@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "1.1",
+  "engine": "java-security-flow-analyzer",
+  "status": "SUCCESS",
+  "message": "Java Joern数据保护与身份鉴别分析完成",
+  "analysisMode": "JOERN_JAVASRC_CPG+CRYSL_SECURITY_FLOW",
+  "project": "C:\\Users\\郭俊义\\Desktop\\数据安全与密码应用安全测评系统\\7.1静态模块调研\\test_code\\load_code\\users\\13\\uploads\\1796002436426_test_code",
+  "filesDiscovered": 1,
+  "filesScanned": 1,
+  "filesSkippedByLibraryFilter": 0,
+  "filterMode": "SECURITY_FLOW_SPEC_IMPORT",
+  "fileRuleMatches": {
+    "C:\\Users\\郭俊义\\Desktop\\数据安全与密码应用安全测评系统\\7.1静态模块调研\\test_code\\load_code\\users\\13\\uploads\\1796002436426_test_code\\test_j.java": [
+      "JAVA-AUTHENTICATION",
+      "JAVA-DATA-BACKUP",
+      "JAVA-DATA-CACHE",
+      "JAVA-DATA-EXPORT",
+      "JAVA-DATA-OBJECT-STORAGE",
+      "JAVA-DATA-STORAGE",
+      "JAVA-DATA-TRANSPORT"
+    ]
+  },
+  "semanticRuleCount": 7,
+  "cpgStatus": "SUCCESS",
+  "cpgMessage": "Joern Java CPG和安全流事实导出完成",
+  "cpgStats": {
+    "parseSeconds": 11.022,
+    "querySeconds": 15.352,
+    "methodCount": 85,
+    "callCount": 211,
+    "callEdgeCount": 211,
+    "cfgEdgeCount": 475,
+    "ddgEdgeCount": 816,
+    "dataflowStatus": "SUCCESS",
+    "dataflowMessage": "",
+    "graphKinds": [
+      "AST",
+      "CFG",
+      "CALL_GRAPH",
+      "DDG_REACHING_DEF"
+    ]
+  },
+  "cpgArtifacts": {
+    "cpg": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-24-1796002991454\\joern-java-cpg\\cpg.bin",
+    "facts": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-24-1796002991454\\joern-java-cpg\\java-security-flow-facts.json",
+    "parseLog": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-24-1796002991454\\joern-java-cpg\\joern-parse.log",
+    "queryLog": "E:\\ideal\\project\\crypto\\.analysis-work\\java-security-flow\\task-24-1796002991454\\joern-java-cpg\\joern-java-security-query.log"
+  },
+  "protocolStats": {
+    "securityFlowRuleCount": 7,
+    "securityFlowFindingCount": 6,
+    "dataPathCount": 4,
+    "protectedDataPathCount": 0,
+    "authenticationSuccessCount": 0,
+    "ddgEdgeCount": 816
+  },
+  "findingCount": 6,
+  "ruleStats": {
+    "JAVA-DATA-STORAGE-UNPROTECTED": 2,
+    "JAVA-DATA-TRANSPORT-CONSTRAINT": 1,
+    "JAVA-DATA-EXPORT-UNPROTECTED": 2,
+    "JAVA-AUTHENTICATION-CONSTRAINT": 1
+  },
+  "algorithmStats": {
+    "java.securityflow.DataAtRest": 2,
+    "java.securityflow.DataInTransit": 1,
+    "java.securityflow.DataExport": 2,
+    "java.securityflow.IdentityAuthentication": 1
+  },
+  "findings": [
+    {
+      "ruleId": "JAVA-DATA-STORAGE-UNPROTECTED",
+      "title": "敏感数据可能以明文写入存储",
+      "severity": "HIGH",
+      "category": "DATA_PROTECTION",
+      "algorithm": "java.securityflow.DataAtRest",
+      "file": "test_j.java",
+      "line": 107,
+      "column": 9,
+      "api": "info",
+      "message": "Joern数据流未证明敏感数据在数据库、文件、缓存或日志写入前经过加密/口令哈希",
+      "actual": "java.util.logging.Logger.getGlobal() java.util.logging.Logger.getGlobal().info(\"secret=\" + secret) java.util.logging.Logger.getGlobal().info(\"secret=\" + secret)",
+      "expected": "路径必须先产生谓词: encryptedOrHashed",
+      "evidence": "java.util.logging.Logger.getGlobal().info(\"secret=\" + secret)",
+      "recommendation": "业务敏感数据写入前使用AEAD或KMS加密；口令使用Argon2/bcrypt/PBKDF2等不可逆哈希；禁止记录敏感明文日志。",
+      "confidence": "MEDIUM-SENSITIVE-NAME",
+      "dataFlow": [
+        "CPG node=30064771173: java.util.logging.Logger.getGlobal()",
+        "CPG node=30064771172: java.util.logging.Logger.getGlobal().info(\"secret=\" + secret)"
+      ],
+      "standardBasis": "数据存储机密性、口令不可逆保护和完整性项目基线"
+    },
+    {
+      "ruleId": "JAVA-DATA-TRANSPORT-CONSTRAINT",
+      "title": "使用明文HTTP传输",
+      "severity": "HIGH",
+      "category": "DATA_PROTECTION",
+      "algorithm": "java.securityflow.DataInTransit",
+      "file": "test_j.java",
+      "line": 110,
+      "column": 0,
+      "api": "<init>",
+      "message": "网络地址使用http://",
+      "actual": "new URL(\"http://api/x\")",
+      "expected": "https://",
+      "evidence": "new URL(\"http://api/x\")",
+      "recommendation": "使用TLS 1.2/1.3并启用证书链和主机名校验；裸Socket或消息载荷使用AEAD/签名保护。",
+      "confidence": "HIGH-CPG-SEMANTIC",
+      "dataFlow": [
+        "CPG-CALL 30064771184: new URL(\"http://api/x\")"
+      ],
+      "standardBasis": "传输机密性、完整性、证书链及主机名验证项目基线"
+    },
+    {
+      "ruleId": "JAVA-DATA-EXPORT-UNPROTECTED",
+      "title": "敏感数据导出缺少保护",
+      "severity": "HIGH",
+      "category": "DATA_PROTECTION",
+      "algorithm": "java.securityflow.DataExport",
+      "file": "test_j.java",
+      "line": 111,
+      "column": 9,
+      "api": "write",
+      "message": "数据库、文件或请求数据写入CSV、JSON、Excel、报表或下载响应前未找到加密或签名保护证据",
+      "actual": "conn.getOutputStream().write(secret.getBytes()) conn.getOutputStream().write(secret.getBytes())",
+      "expected": "路径必须先产生谓词: exportProtected",
+      "evidence": "conn.getOutputStream().write(secret.getBytes())",
+      "recommendation": "敏感导出文件使用AEAD或加密容器，并对下载接口执行授权、审计、有效期和防缓存控制；格式转换不等于加密。",
+      "confidence": "MEDIUM-SENSITIVE-NAME",
+      "dataFlow": [
+        "CPG node=30064771185: conn.getOutputStream().write(secret.getBytes())"
+      ],
+      "standardBasis": "数据导出机密性、完整性和下载保护项目基线"
+    },
+    {
+      "ruleId": "JAVA-DATA-EXPORT-UNPROTECTED",
+      "title": "敏感数据导出缺少保护",
+      "severity": "HIGH",
+      "category": "DATA_PROTECTION",
+      "algorithm": "java.securityflow.DataExport",
+      "file": "test_j.java",
+      "line": 114,
+      "column": 9,
+      "api": "write",
+      "message": "数据库、文件或请求数据写入CSV、JSON、Excel、报表或下载响应前未找到加密或签名保护证据",
+      "actual": "Files.write(Paths.get(\"export.csv\"), secret.getBytes()) Files.write(Paths.get(\"export.csv\"), secret.getBytes())",
+      "expected": "路径必须先产生谓词: exportProtected",
+      "evidence": "Files.write(Paths.get(\"export.csv\"), secret.getBytes())",
+      "recommendation": "敏感导出文件使用AEAD或加密容器，并对下载接口执行授权、审计、有效期和防缓存控制；格式转换不等于加密。",
+      "confidence": "MEDIUM-SENSITIVE-NAME",
+      "dataFlow": [
+        "CPG node=30064771189: Files.write(Paths.get(\"export.csv\"), secret.getBytes())"
+      ],
+      "standardBasis": "数据导出机密性、完整性和下载保护项目基线"
+    },
+    {
+      "ruleId": "JAVA-DATA-STORAGE-UNPROTECTED",
+      "title": "敏感数据可能以明文写入存储",
+      "severity": "HIGH",
+      "category": "DATA_PROTECTION",
+      "algorithm": "java.securityflow.DataAtRest",
+      "file": "test_j.java",
+      "line": 114,
+      "column": 9,
+      "api": "write",
+      "message": "Joern数据流未证明敏感数据在数据库、文件、缓存或日志写入前经过加密/口令哈希",
+      "actual": "Files Files.write(Paths.get(\"export.csv\"), secret.getBytes()) Files.write(Paths.get(\"export.csv\"), secret.getBytes())",
+      "expected": "路径必须先产生谓词: encryptedOrHashed",
+      "evidence": "Files.write(Paths.get(\"export.csv\"), secret.getBytes())",
+      "recommendation": "业务敏感数据写入前使用AEAD或KMS加密；口令使用Argon2/bcrypt/PBKDF2等不可逆哈希；禁止记录敏感明文日志。",
+      "confidence": "MEDIUM-SENSITIVE-NAME",
+      "dataFlow": [
+        "CPG node=68719476825: Files",
+        "CPG node=30064771189: Files.write(Paths.get(\"export.csv\"), secret.getBytes())"
+      ],
+      "standardBasis": "数据存储机密性、口令不可逆保护和完整性项目基线"
+    },
+    {
+      "ruleId": "JAVA-AUTHENTICATION-CONSTRAINT",
+      "title": "口令使用明文比较",
+      "severity": "CRITICAL",
+      "category": "AUTHENTICATION",
+      "algorithm": "java.securityflow.IdentityAuthentication",
+      "file": "test_j.java",
+      "line": 137,
+      "column": 13,
+      "api": "equals",
+      "message": "口令通过字符串比较而不是专用口令哈希验证",
+      "actual": "MisuseCases.password.equals(loadStoredPassword())",
+      "expected": "PasswordEncoder.matches/bcrypt/Argon2",
+      "evidence": "MisuseCases.password.equals(loadStoredPassword())",
+      "recommendation": "认证成功前执行专用口令哈希、证书、签名JWT或OTP验证；高风险操作配置多因素认证、失败限制和短期会话。",
+      "confidence": "HIGH-CPG-SEMANTIC",
+      "dataFlow": [
+        "CPG-CALL 30064771215: MisuseCases.password.equals(loadStoredPassword())"
+      ],
+      "standardBasis": "身份鉴别完整性、凭据保护和认证强度项目基线"
+    }
+  ],
+  "parseErrors": [],
+  "timings": {
+    "sourceDiscoverySeconds": 0.004,
+    "ruleLoadingSeconds": 0.002,
+    "importFilteringSeconds": 0.001,
+    "sourceStagingSeconds": 0.003,
+    "joernTotalSeconds": 26.399,
+    "securityFlowAnalysisSeconds": 0.119,
+    "joernParseSeconds": 11.022,
+    "joernQuerySeconds": 15.352,
+    "totalSeconds": 26.531
+  },
+  "sensitiveData": {
+    "status": "NO_CATALOG",
+    "traces": []
+  },
+  "governance": {
+    "inventory": [],
+    "status": "UNPROVEN",
+    "coverageGaps": [
+      "未提供权限基线，角色合理性与入口覆盖未证明",
+      "未提供密钥台账与审计证据，生命周期未证明"
+    ]
+  }
+}

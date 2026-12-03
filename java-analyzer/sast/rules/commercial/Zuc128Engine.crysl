@@ -1,0 +1,33 @@
+SPEC org.bouncycastle.crypto.engines.Zuc128Engine
+
+OBJECTS
+	boolean forEncryption;
+	org.bouncycastle.crypto.CipherParameters params;
+	byte[] input;
+	int inputOffset;
+	int inputLength;
+	byte[] output;
+	int outputOffset;
+
+EVENTS
+	c1: Zuc128Engine();
+	Con := c1;
+	i1: init(forEncryption, params);
+	Init := i1;
+	p1: processBytes(input, inputOffset, inputLength, output, outputOffset);
+	Process := p1;
+	r1: reset();
+	Reset := r1;
+
+ORDER
+	Con, (Init, Process+, Reset?)+
+
+CONSTRAINTS
+	inputOffset >= 0;
+	inputLength > 0;
+	outputOffset >= 0;
+	length[input] >= inputOffset + inputLength;
+	length[output] >= outputOffset + inputLength;
+
+REQUIRES
+	generatedGMParametersWithIV[params];

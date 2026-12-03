@@ -1,0 +1,7 @@
+{
+  "ID": "PY-IMAP-STARTTLS", "SPEC": "python.securityflow.ImapTlsOrder", "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "邮件访问协议传输保护基线", "IMPORTS": ["^imaplib(\\.|$)"],
+  "EVENTS": {"DIRECT": []},
+  "ORDER_CHECKS": [{"id": "ORDER", "useApi": "(?i)^login(?:\\s|$)", "requiredApi": "(?i)^(starttls|IMAP4_SSL)(?:\\s|$)", "sameReceiver": false, "direction": "BEFORE", "severity": "HIGH", "title": "IMAP登录前未建立TLS", "message": "IMAP登录前没有找到TLS升级", "expected": "IMAP4_SSL或先starttls()", "confidence": "MEDIUM-ORDER-SEMANTIC"}],
+  "RECOMMENDATION": "使用IMAP4_SSL，或连接后先starttls再发送凭据。"
+}

@@ -1,0 +1,28 @@
+SPEC com.auth0.jwt.JWT
+
+OBJECTS
+	java.lang.String token;
+	com.auth0.jwt.algorithms.Algorithm algorithm;
+	com.auth0.jwt.interfaces.Verification verification;
+	com.auth0.jwt.interfaces.DecodedJWT decoded;
+
+FORBIDDEN
+	decode(java.lang.String);
+	decodeJwt(java.lang.String);
+
+EVENTS
+	d1: decoded = decode(token);
+	d2: decoded = decodeJwt(token);
+	Decode := d1 | d2;
+
+	r1: verification = require(algorithm);
+	Require := r1;
+
+ORDER
+	Require | Decode
+
+REQUIRES
+	approvedJwtAlgorithm[algorithm];
+
+ENSURES
+	configuredJwtVerification[verification] after Require;

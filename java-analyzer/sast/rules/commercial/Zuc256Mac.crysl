@@ -1,0 +1,44 @@
+SPEC org.bouncycastle.crypto.macs.Zuc256Mac
+
+OBJECTS
+	int macLengthBits;
+	org.bouncycastle.crypto.CipherParameters params;
+	byte inputByte;
+	byte[] input;
+	int inputOffset;
+	int inputLength;
+	byte[] output;
+	int outputOffset;
+
+FORBIDDEN
+	Zuc256Mac(int);
+
+EVENTS
+	c1: Zuc256Mac(macLengthBits);
+	Con := c1;
+	i1: init(params);
+	Init := i1;
+	u1: update(inputByte);
+	u2: update(input, inputOffset, inputLength);
+	Update := u1 | u2;
+	d1: doFinal(output, outputOffset);
+	DoFinal := d1;
+	r1: reset();
+	Reset := r1;
+
+ORDER
+	Con, (Init, Update+, DoFinal, Reset?)+
+
+CONSTRAINTS
+	macLengthBits in {32, 64, 128};
+	inputOffset >= 0;
+	inputLength > 0;
+	length[input] >= inputOffset + inputLength;
+	outputOffset >= 0;
+	length[output] >= outputOffset + 4;
+
+REQUIRES
+	generatedGMParametersWithIV[params];
+
+ENSURES
+	zuc256Mac[output] after DoFinal;

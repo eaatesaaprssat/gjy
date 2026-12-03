@@ -1,0 +1,20 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-AESCCM", "SPEC": "cryptography.AESCCM", "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"key": "bytes", "nonce": "bytes"},
+  "EVENTS": {"create": [{"api": ".*\\.AESCCM$", "bind": "return"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16, 24, 32], "message": "AES-CCM密钥必须为16、24或32字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "AES-CCM密钥不得硬编码"},
+    {"event": "encrypt", "kind": "argumentLength", "argument": 0, "allowed": [7, 8, 9, 10, 11, 12, 13], "message": "AES-CCM nonce必须为7至13字节"},
+    {"event": "encrypt", "kind": "secureSource", "argument": 0, "message": "AES-CCM nonce不得固定"},
+    {"event": "encrypt", "kind": "nonReuse", "argument": 0, "message": "同一AES-CCM密钥下nonce不得复用"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "cryptography.AESCCM 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "encrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "nonce", "message": "cryptography.AESCCM 的 encrypt 参数 nonce 不能为 None 或缺失"},
+    {"event": "encrypt", "kind": "argumentNotNone", "argument": 1, "keyword": "data", "message": "cryptography.AESCCM 的 encrypt 参数 data 不能为 None 或缺失"},
+    {"event": "decrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "nonce", "message": "cryptography.AESCCM 的 decrypt 参数 nonce 不能为 None 或缺失"},
+    {"event": "decrypt", "kind": "argumentNotNone", "argument": 1, "keyword": "data", "message": "cryptography.AESCCM 的 decrypt 参数 data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["解密失败必须拒绝明文"], "ENSURES": ["confidentiality", "integrity"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/aead/"
+}

@@ -1,0 +1,8 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx1536m -Xss512k -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m
+Picked up JAVA_TOOL_OPTIONS: -Xmx1536m -Xss512k -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m
+executing E:\ideal\project\crypto\c-cpp-analyzer\queries\cpp_protocol_facts.sc with params=Map(cpgFile -> E:/ideal/project/crypto/.analysis-work/java-security-flow/task-23-1796002617945/joern-java-cpg/cpg.bin, outFile -> E:/ideal/project/crypto/.analysis-work/java-security-flow/task-23-1796002617945/joern-java-cpg/java-security-flow-facts.json, profile -> flow)
+Creating project `cpg.bin` for CPG at `E:/ideal/project/crypto/.analysis-work/java-security-flow/task-23-1796002617945/joern-java-cpg/cpg.bin`
+Creating working copy of CPG to be safe
+Loading base CPG from: E:\ideal\project\crypto\.analysis-work\java-security-flow\task-23-1796002617945\joern-java-cpg\workspace\cpg.bin\cpg.bin.tmp
+The graph has been modified. You may want to use the `save` command to persist changes to disk.  All changes will also be saved collectively on exit
+closing/saving project `cpg.bin`

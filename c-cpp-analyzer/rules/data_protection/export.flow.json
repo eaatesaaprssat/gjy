@@ -1,0 +1,72 @@
+{
+  "ID": "CPP-DATA-EXPORT",
+  "SPEC": "cpp.securityflow.DataExport",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据导出机密性、完整性和受控交付项目基线",
+  "IMPORTS": [
+    "(^|/)(stdio|unistd|sqlite3|mysql|libpq-fe|sql|sqlext)\\.h(pp)?$",
+    "^(fstream|iostream|ostream)$",
+    "^(nlohmann/.*|rapidjson/.*|csv.*|boost/json.*|QtCore/.*)$",
+    "(^|/)(openssl/(evp|aes|hmac)|sodium)\\.h$"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|identity|mobile|credential|customer|user|report|export|密钥|口令|身份证|导出|报表)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_|mysql_fetch_row|PQgetvalue|PQgetCopyData|SQLGetData)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread|ifstream.*read|std::getline)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)^(recv|recvfrom|recvmsg|SSL_read|BIO_read)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^EVP_EncryptUpdate$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "exportProtected"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "exportProtected"
+      },
+      {
+        "api": "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$",
+        "inputArgumentIndex": 3,
+        "outputArgumentIndex": 1,
+        "ensures": "exportProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(fwrite|fprintf|ofstream.*(write|operator)|ostream.*(write|operator)|rapidjson.*Writer|nlohmann.*dump|csv.*(write|row)|QJsonDocument.*toJson|QTextStream.*operator)",
+        "requires": [
+          "exportProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据导出缺少保护",
+        "message": "数据库、文件或网络数据写入CSV、JSON、文本或二进制导出文件前未找到加密或签名保护证据"
+      }
+    ]
+  },
+  "RECOMMENDATION": "导出文件使用AEAD或加密容器，并在交付环节实施授权、审计和有效期控制；CSV、JSON和普通压缩不构成密码保护。"
+}

@@ -1,0 +1,19 @@
+{
+  "ID": "PY-SEM-GMSSL-SM9-SIGN-MASTER", "SPEC": "gmssl.Sm9SignMasterKey", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 41389-2022 5.2-5.4,6.2-6.4", "requirements": "签名主私钥随机生成且1<=ks<N；用户签名私钥按ID和hid=1提取；签名与加密主密钥体系不可混用", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"master": "Sm9SignMasterKey"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm9SignMasterKey$", "bind": "return"}], "generate": [{"method": "^generate_master_key$"}], "importPrivate": [{"method": "^import_encrypted_master_key_info_pem$"}], "importPublic": [{"method": "^import_public_master_key_pem$"}], "extract": [{"method": "^extract_key$"}], "exportPrivate": [{"method": "^export_encrypted_master_key_info_pem$"}], "exportPublic": [{"method": "^export_public_master_key_pem$"}]},
+  "ORDER": {"start": "START", "accepting": ["PRIVATE_READY", "PUBLIC_READY", "USED"], "transitions": [["START", "create", "EMPTY"], ["EMPTY", "generate", "PRIVATE_READY"], ["EMPTY", "importPrivate", "PRIVATE_READY"], ["EMPTY", "importPublic", "PUBLIC_READY"], ["PRIVATE_READY", "extract", "USED"], ["PRIVATE_READY", "exportPrivate", "PRIVATE_READY"], ["PRIVATE_READY", "exportPublic", "PRIVATE_READY"], ["PUBLIC_READY", "exportPublic", "PUBLIC_READY"], ["USED", "extract", "USED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "extract", "kind": "argumentMinLength", "argument": 0, "minimum": 1, "message": "SM9签名用户标识不能为空"},
+    {"event": "importPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导入SM9签名主私钥必须提供口令"},
+    {"event": "exportPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导出SM9签名主私钥必须使用口令加密保护"}
+  ],
+  "REQUIRES": [],
+  "ENSURES": [
+    {"predicate": "sm9SignMasterPrivate", "arguments": ["this"], "after": ["generate", "importPrivate"]},
+    {"predicate": "sm9SignMasterPublic", "arguments": ["this"], "after": ["generate", "importPrivate", "importPublic"]}
+  ],
+  "NEGATES": [],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

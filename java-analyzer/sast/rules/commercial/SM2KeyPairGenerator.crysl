@@ -1,0 +1,22 @@
+SPEC org.bouncycastle.crypto.generators.SM2KeyPairGenerator
+
+OBJECTS
+	org.bouncycastle.crypto.KeyGenerationParameters params;
+	org.bouncycastle.crypto.AsymmetricCipherKeyPair keyPair;
+
+EVENTS
+	c1: SM2KeyPairGenerator();
+	Con := c1;
+	i1: init(params);
+	Init := i1;
+	g1: keyPair = generateKeyPair();
+	Generate := g1;
+
+ORDER
+	Con, Init, Generate+
+
+CONSTRAINTS
+	instanceOf[params, org.bouncycastle.crypto.params.ECKeyGenerationParameters];
+
+ENSURES
+	generatedSM2KeyPair[keyPair] after Generate;

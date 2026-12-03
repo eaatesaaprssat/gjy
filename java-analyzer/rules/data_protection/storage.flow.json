@@ -1,0 +1,69 @@
+{
+  "ID": "JAVA-DATA-STORAGE",
+  "SPEC": "java.securityflow.DataAtRest",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据存储机密性、口令不可逆保护和完整性项目基线",
+  "IMPORTS": [
+    "^(javax|jakarta)\\.(servlet|persistence)(\\.|$)",
+    "^org\\.springframework\\.(web|data|jdbc)(\\.|$)",
+    "^java\\.(net|sql|io|nio|util\\.Scanner)(\\.|$)",
+    "^okhttp3(\\.|$)",
+    "^org\\.apache\\.http(\\.|$)",
+    "^io\\.netty(\\.|$)",
+    "^org\\.apache\\.kafka(\\.|$)",
+    "^com\\.rabbitmq(\\.|$)",
+    "^org\\.(hibernate|mybatis)(\\.|$)",
+    "^redis\\.clients(\\.|$)",
+    "^org\\.springframework\\.data\\.(redis|mongodb)(\\.|$)",
+    "^com\\.mongodb(\\.|$)",
+    "^com\\.fasterxml\\.jackson(\\.|$)",
+    "^javax\\.crypto(\\.|$)",
+    "^org\\.springframework\\.security\\.crypto(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|phone|bank|credential|密钥|口令|身份证|手机号)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(getParameter|getParameterMap|getParameterValues|getHeader|getHeaders|getInputStream|getReader|bodyToMono|bodyToFlux|getBody)|ServerRequest.*(body|formData|queryParam|headers)|ResponseBody.*(string|bytes|byteStream)|HttpEntity.*getContent|Socket.*getInputStream|URLConnection.*getInputStream|HttpResponse.*body|ConsumerRecord.*value|Message.*getBody|ByteBuf.*read(Byte|Bytes|CharSequence)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)Files.*(readAllBytes|readString|readAllLines|lines|newInputStream|newBufferedReader)|ObjectInputStream.*readObject|Scanner.*(next|nextLine)|readValue",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(FileInputStream|FileReader|BufferedReader|RandomAccessFile|FileChannel|InputStream).*read",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)ResultSet.*get|JdbcTemplate.*(query|queryForObject|queryForList)|Repository.*find|EntityManager.*find|Query.*(getResultList|getSingleResult)|Session.*(get|find|list|uniqueResult)|RedisTemplate.*(get|multiGet)|ValueOperations.*get|Jedis.*(get|mget|hget)|MongoTemplate.*(find|findOne)|MongoCollection.*find|SqlSession.*select|findBy|queryForObject",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(Cipher.*doFinal|\\.encrypt|PasswordEncoder.*encode|BCrypt.*hash|Argon2.*hash)",
+        "argument": 0,
+        "ensures": "encryptedOrHashed"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(Repository.*save|EntityManager.*persist|Session.*save|PreparedStatement.*execute(Update|Batch)|JdbcTemplate.*update|Files.*write|FileOutputStream.*write|RedisTemplate.*set|Jedis.*set|Logger.*(info|debug|warn|error))",
+        "argument": 0,
+        "requires": [
+          "encryptedOrHashed"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文写入存储",
+        "message": "Joern数据流未证明敏感数据在数据库、文件、缓存或日志写入前经过加密/口令哈希"
+      }
+    ]
+  },
+  "RECOMMENDATION": "业务敏感数据写入前使用AEAD或KMS加密；口令使用Argon2/bcrypt/PBKDF2等不可逆哈希；禁止记录敏感明文日志。"
+}

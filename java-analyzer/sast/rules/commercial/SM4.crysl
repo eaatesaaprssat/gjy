@@ -1,0 +1,52 @@
+SPEC cn.hutool.crypto.symmetric.SM4
+
+OBJECTS
+	cn.hutool.crypto.Mode cryptoMode;
+	cn.hutool.crypto.Padding padding;
+	java.lang.String modeName;
+	java.lang.String paddingName;
+	byte[] key;
+	byte[] iv;
+	javax.crypto.SecretKey secretKey;
+	javax.crypto.spec.IvParameterSpec ivSpec;
+	byte[] input;
+	java.lang.String inputString;
+	byte[] output;
+	java.lang.String hexOutput;
+
+EVENTS
+	c0: SM4();
+	c01: SM4(cryptoMode, padding);
+	c02: SM4(modeName, paddingName);
+	c1: SM4(key);
+	c2: SM4(cryptoMode, padding, key);
+	c3: SM4(cryptoMode, padding, key, iv);
+	c4: SM4(cryptoMode, padding, secretKey);
+	c5: SM4(cryptoMode, padding, secretKey, iv);
+	c6: SM4(cryptoMode, padding, secretKey, ivSpec);
+	c7: SM4(modeName, paddingName, key);
+	c8: SM4(modeName, paddingName, key, iv);
+	c9: SM4(modeName, paddingName, secretKey);
+	c10: SM4(modeName, paddingName, secretKey, ivSpec);
+	ByteKeyCon := c1 | c2 | c3 | c7 | c8;
+	Con := c0 | c01 | c02 | ByteKeyCon | c4 | c5 | c6 | c9 | c10;
+	e1: output = encrypt(input);
+	e2: output = encrypt(inputString);
+	e3: hexOutput = encryptHex(input);
+	Encrypt := e1 | e2 | e3;
+	d1: output = decrypt(input);
+	d2: output = decrypt(hexOutput);
+	Decrypt := d1 | d2;
+	Use := Encrypt | Decrypt;
+
+ORDER
+	Con, Use+
+
+CONSTRAINTS
+	callTo[ByteKeyCon] => length[key] >= 16;
+	callTo[ByteKeyCon] => length[key] <= 16;
+
+ENSURES
+	sm4Ciphertext[output] after e1;
+	sm4Ciphertext[output] after e2;
+	sm4CiphertextHex[hexOutput] after e3;

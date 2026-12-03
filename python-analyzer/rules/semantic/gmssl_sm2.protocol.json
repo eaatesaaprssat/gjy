@@ -1,0 +1,16 @@
+{
+  "ID": "PY-SEM-PY-GMSSL-SM2-LEGACY", "SPEC": "gmssl.sm2.CryptSM2", "LIBRARY": "py-gmssl", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_MAPPING", "standard": "GB/T 35276-2017 5,8-10", "requirements": "私钥256比特；公钥04||X||Y且X/Y各256比特；签名预处理Z=SM3(ENTL||ID||参数||公钥)，H=SM3(Z||M)；默认ID为1234567812345678", "library": "py-gmssl CryptSM2 hex-string API"},
+  "OBJECTS": {"key": "CryptSM2"},
+  "EVENTS": {"create": [{"api": "(^|\\.)gmssl\\.sm2\\.CryptSM2$|(^|\\.)sm2\\.CryptSM2$", "bind": "return"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}], "sign": [{"method": "^(sign|sign_with_sm3)$"}], "verify": [{"method": "^(verify|verify_with_sm3)$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["READY", "sign", "USED"], ["READY", "verify", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"], ["USED", "sign", "USED"], ["USED", "verify", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "keyword": "private_key", "allowed": [0, 64], "message": "py-gmssl SM2私钥必须为空或64个十六进制字符；执行私钥操作时不得为空", "basis": "GB/T 35276-2017 5.1与py-gmssl表示法"},
+    {"event": "create", "kind": "argumentLength", "argument": 1, "keyword": "public_key", "allowed": [0, 128, 130], "message": "SM2公钥必须为空、X||Y的128个十六进制字符，或04||X||Y的130个字符", "basis": "GB/T 35276-2017 5.2"},
+    {"event": "sign", "kind": "argumentLength", "argument": 0, "allowed": [32], "message": "CryptSM2.sign底层接口的摘要必须为32字节SM3值"},
+    {"event": "sign", "kind": "secureSource", "argument": 1, "message": "SM2签名随机数k必须由密码安全随机源生成且不得复用"},
+    {"event": "verify", "kind": "argumentLength", "argument": 1, "allowed": [32], "message": "CryptSM2.verify底层接口的摘要必须为32字节SM3值"}
+  ],
+  "REQUIRES": ["白名单优先使用sign_with_sm3/verify_with_sm3完成Z和SM3预处理；encrypt使用公钥，decrypt/sign使用私钥，verify使用公钥"],
+  "ENSURES": ["sm2OperationCompleted"], "DOCUMENTATION": "https://github.com/py-gmssl/py-gmssl"
+}

@@ -1,0 +1,191 @@
+{
+  "ID": "CPP-LOCAL-KEY-LIFECYCLE",
+  "SPEC": "OpenSSL local keys",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "(^|/)openssl/(evp|pem|rsa|ec|rand)\\.h$"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "BACKUP",
+      "RESTORE",
+      "DESTROY"
+    ],
+    "external": [
+      "EVP_PKEY_free和RSA_free只表示对象释放，外部备份和设备密钥状态需另行核验",
+      "清零调用的实际覆盖长度与全部副本尚需确认",
+      "轮转需要新旧密钥替换关系或台账"
+    ],
+    "knownKeysOnly": true,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    }
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^EVP_PKEY_(keygen|generate)$",
+      "state": "GENERATE_REQUESTED",
+      "outputKey": 2
+    },
+    {
+      "api": "^EVP_(RSA|EC)_gen$",
+      "state": "GENERATE_REQUESTED",
+      "result": true
+    },
+    {
+      "api": "^RSA_generate_key_ex$",
+      "state": "GENERATE_REQUESTED",
+      "outputKey": 1
+    },
+    {
+      "api": "^RAND_(bytes|priv_bytes)$",
+      "state": "GENERATE_REQUESTED",
+      "outputKey": 1,
+      "onlyWhenUsed": true
+    },
+    {
+      "api": "^EVP_PKEY_(encrypt_init|decrypt_init|sign_init|verify_init)$",
+      "state": "USE",
+      "key": 1
+    },
+    {
+      "api": "^EVP_Digest(Sign|Verify)Init$",
+      "state": "USE",
+      "key": 5
+    },
+    {
+      "api": "^EVP_Digest(Sign|Verify)Init_ex$",
+      "state": "USE",
+      "key": 6
+    },
+    {
+      "api": "^EVP_(Encrypt|Decrypt|Cipher)Init_ex$",
+      "state": "USE",
+      "key": 4
+    },
+    {
+      "api": "^EVP_(Encrypt|Decrypt|Cipher)Init_ex2$",
+      "state": "USE",
+      "key": 3
+    },
+    {
+      "api": "^RSA_(public_encrypt|private_decrypt)$",
+      "state": "USE",
+      "key": 4
+    },
+    {
+      "api": "^PEM_write(_bio)?_(PKCS8)?PrivateKey$",
+      "state": "BACKUP_REQUESTED",
+      "key": 2,
+      "outputBlob": 1
+    },
+    {
+      "api": "^PEM_read(_bio)?_PrivateKey$",
+      "state": "RESTORE_REQUESTED",
+      "restoreBlob": 1,
+      "result": true
+    },
+    {
+      "api": "^(EVP_PKEY_free|RSA_free)$",
+      "state": "RELEASED",
+      "key": 1
+    },
+    {
+      "api": "^(OPENSSL_cleanse|OPENSSL_clear_free|sodium_memzero|explicit_bzero)$",
+      "state": "CLEAR_REQUESTED",
+      "key": 1
+    }
+  ],
+  "KEY_BINDINGS": [
+    {
+      "api": "^EVP_PKEY_CTX_new$",
+      "key": 1
+    }
+  ],
+  "DOCUMENTATION": [
+    "https://docs.openssl.org/3.0/man3/PEM_read_bio_PrivateKey/",
+    "https://docs.openssl.org/3.0/man3/EVP_PKEY_free/"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^EVP_PKEY_(keygen|generate)$"
+      },
+      {
+        "api": "^EVP_(RSA|EC)_gen$"
+      },
+      {
+        "api": "^RSA_generate_key_ex$"
+      },
+      {
+        "api": "^RAND_(bytes|priv_bytes)$"
+      },
+      {
+        "api": "^EVP_PKEY_(encrypt_init|decrypt_init|sign_init|verify_init)$"
+      },
+      {
+        "api": "^EVP_Digest(Sign|Verify)Init$"
+      },
+      {
+        "api": "^EVP_Digest(Sign|Verify)Init_ex$"
+      },
+      {
+        "api": "^EVP_(Encrypt|Decrypt|Cipher)Init_ex$"
+      },
+      {
+        "api": "^EVP_(Encrypt|Decrypt|Cipher)Init_ex2$"
+      },
+      {
+        "api": "^RSA_(public_encrypt|private_decrypt)$"
+      },
+      {
+        "api": "^PEM_write(_bio)?_(PKCS8)?PrivateKey$"
+      },
+      {
+        "api": "^PEM_read(_bio)?_PrivateKey$"
+      },
+      {
+        "api": "^(EVP_PKEY_free|RSA_free)$"
+      },
+      {
+        "api": "^(OPENSSL_cleanse|OPENSSL_clear_free|sodium_memzero|explicit_bzero)$"
+      }
+    ]
+  }
+}

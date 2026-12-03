@@ -1,0 +1,59 @@
+SPEC javax.crypto.KeyAgreement
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	java.lang.String algorithm;
+	java.lang.String symmetricKeyAlgorithm;
+	java.security.Key pubKey;
+	java.security.Key privKey;
+	javax.crypto.SecretKey sharedKey;
+	boolean lastPhase;
+	byte[] sharedSecretBuffer;
+	int offset;
+	java.security.spec.AlgorithmParameterSpec params;
+	java.security.SecureRandom random;
+	
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+    
+	i1: init(privKey);
+	i2: init(privKey, params);
+	i3: init(privKey, params, random);
+	i4: init(privKey, random);
+	Init := i1 | i2 | i3 | i4;
+    
+	dp1: doPhase(pubKey, lastPhase);
+	DoPhase := dp1;
+    
+	gs1: sharedSecretBuffer = generateSecret();
+	gs2: generateSecret(sharedSecretBuffer, offset);
+	GenSecretBuffer := gs1 | gs2;
+	
+	gs3: sharedKey = generateSecret(symmetricKeyAlgorithm);
+	GenSecret := gs3;
+    
+ORDER
+	Get, Init, DoPhase, (GenSecret | GenSecretBuffer)
+	
+CONSTRAINTS
+	algorithm in {"DH", "DiffieHellman", "ECDH", "NH", "ECDHC"};
+	callTo[gs3] => providerName in {"BC"};
+	symmetricKeyAlgorithm in {"AES", "HmacSHA256", "HmacSHA384", "HmacSHA512", "HMACSHA3-256", "HMACSHA3-384",
+		"HMACSHA3-512"};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"DH", "DiffieHellman", "NH", "ECDH", "ECDHC"};
+	callTo[g2] && providerName in {"SunJCE"} => algorithm in {"DH", "DiffieHellman", "ECDH"};
+
+REQUIRES
+	randomized[random];
+	generatedPrivkey[privKey];
+	generatedPubkey[pubKey];
+	algorithm in {"DiffieHellman", "DH"} => preparedDH[params];
+	algorithm in {"ECDH", "ECDHC"} => preparedEC[params];
+    
+ENSURES
+	generatedKey[sharedKey, symmetricKeyAlgorithm] after GenSecret;
+	preparedKeyMaterial[sharedSecretBuffer] after GenSecretBuffer;

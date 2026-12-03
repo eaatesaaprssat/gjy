@@ -1,0 +1,11 @@
+{
+  "algorithm": "ZUC-128",
+  "sourceCrySL": ["Zuc128Engine.crysl", "Zuc128Mac.crysl", "ZUC.crysl"],
+  "apiBindings": ["*.zuc128", "*.zuc_128", "*.zuc_encrypt", "*.zuc_eea3", "*.eea3"],
+  "constraints": ["ZUC-128 key.length == 16 bytes", "ZUC-128 iv.length == 16 bytes"],
+  "rules": {
+    "zuc128_key_length": {"id": "PY-GM-ZUC-001", "title": "ZUC-128 密钥长度错误", "severity": "HIGH", "category": "KEY_LENGTH"},
+    "zuc128_iv_length": {"id": "PY-GM-ZUC-002", "title": "ZUC-128 IV 长度错误", "severity": "HIGH", "category": "IV_LENGTH"}
+  },
+  "translationLimitations": "Python ZUC 库缺乏统一 API；当前按已知函数名绑定。ZUC-256、EIA3/MAC 专用参数和 bit-level 字段需为实际依赖库增加适配器。"
+}

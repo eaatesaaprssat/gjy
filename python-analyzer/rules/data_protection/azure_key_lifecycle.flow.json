@@ -1,0 +1,237 @@
+{
+  "ID": "PY-AZURE-KEY-LIFECYCLE",
+  "SPEC": "Azure Key Vault",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "^azure\\.keyvault\\.keys(\\.|$)"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "BACKUP",
+      "RESTORE",
+      "DESTROY"
+    ],
+    "external": [
+      "backup接口返回受保护备份，磁盘持久化与恢复可用性需核验",
+      "软删除和永久清除分别记录，异步操作需要等待完成并核对结果"
+    ],
+    "knownKeysOnly": false,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "RESTORE_REQUESTED": [
+        "PURGE_REQUESTED",
+        "START"
+      ]
+    }
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^(?:create_key|create_rsa_key|create_ec_key|create_oct_key)$",
+      "state": "GENERATE_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      },
+      "result": true
+    },
+    {
+      "api": "^(?:get_key)$",
+      "state": "KEY_REFERENCE",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      },
+      "result": true
+    },
+    {
+      "api": "^(?:rotate_key)$",
+      "state": "ROTATE_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(?:update_key_rotation_policy)$",
+      "state": "ROTATION_POLICY_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(?:backup_key)$",
+      "state": "BACKUP_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(?:restore_key_backup)$",
+      "state": "RESTORE_REQUESTED",
+      "client": 0,
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      },
+      "restoreBlob": {
+        "index": 1,
+        "keyword": "backup"
+      },
+      "result": true
+    },
+    {
+      "api": "^(?:begin_delete_key)$",
+      "state": "SOFT_DELETED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(?:purge_deleted_key)$",
+      "state": "PURGE_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(?:begin_recover_deleted_key)$",
+      "state": "RECOVER_REQUESTED",
+      "client": 0,
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "clientFactory": {
+        "api": "azure.*keyvault.*KeyClient(?:\\.__init__)?$"
+      }
+    },
+    {
+      "api": "^(encrypt|decrypt|sign|wrap_key|unwrap_key)$",
+      "state": "USE",
+      "key": 0,
+      "clientFromFactory": {
+        "api": "get_cryptography_client$"
+      }
+    }
+  ],
+  "NAMED_KEYS": true,
+  "KEY_ACCESSORS": [
+    "id",
+    "name"
+  ],
+  "KEY_BINDINGS": [
+    {
+      "api": "get_cryptography_client$",
+      "key": {
+        "index": 1,
+        "keyword": "name"
+      },
+      "namedWithReceiver": 0
+    }
+  ],
+  "DOCUMENTATION": [
+    "https://learn.microsoft.com/en-us/java/api/com.azure.security.keyvault.keys.keyclient",
+    "https://learn.microsoft.com/en-us/python/api/azure-keyvault-keys/azure.keyvault.keys.keyclient"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^(?:create_key|create_rsa_key|create_ec_key|create_oct_key)$"
+      },
+      {
+        "api": "^(?:get_key)$"
+      },
+      {
+        "api": "^(?:rotate_key)$"
+      },
+      {
+        "api": "^(?:update_key_rotation_policy)$"
+      },
+      {
+        "api": "^(?:backup_key)$"
+      },
+      {
+        "api": "^(?:restore_key_backup)$"
+      },
+      {
+        "api": "^(?:begin_delete_key)$"
+      },
+      {
+        "api": "^(?:purge_deleted_key)$"
+      },
+      {
+        "api": "^(?:begin_recover_deleted_key)$"
+      },
+      {
+        "api": "^(encrypt|decrypt|sign|wrap_key|unwrap_key)$"
+      }
+    ]
+  }
+}

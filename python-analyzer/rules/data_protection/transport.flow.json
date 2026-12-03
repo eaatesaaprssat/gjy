@@ -1,0 +1,107 @@
+{
+  "ID": "PY-DATA-TRANSPORT", "SPEC": "python.securityflow.DataInTransit", "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "传输机密性、完整性、证书链及主机名验证项目基线",
+  "IMPORTS": [
+    "^(builtins|io|pathlib|os|mmap|json|yaml|pickle|csv|configparser)(\\.|$)",
+    "^(socket|ssl|requests|httpx|aiohttp|urllib|urllib3|websockets|flask|django|fastapi|starlette|grpc|kafka|pika)(\\.|$)",
+    "^(sqlite3|sqlalchemy|django\\.db|pymysql|mysql|psycopg|psycopg2|asyncpg|redis|pymongo|motor)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|mobile|credential|authorization|密钥|口令)",
+  "CONNECTION_CHECKS": [
+    {
+      "id": "HOSTNAME",
+      "excludeArguments": {"2":"True"},
+      "api": "(?:^|\\.)wrap_socket$",
+      "object": 0,
+      "events": [
+        {
+          "api": "^<operator>.assignment$",
+          "object": 1,
+          "field": ".check_hostname",
+          "value": 2,
+          "safe": "^True$",
+          "unsafe": "^False$"
+        },
+        {
+          "api": "ssl.*\\bSSLContext\\b",
+          "result": true,
+          "safe": "PROTOCOL_TLS_(CLIENT|SERVER)",
+          "unsafe": "\\bPROTOCOL_(TLS|TLSv1(_[12])?|SSLv23)$"
+        },
+        {
+          "api": "ssl.*_create_unverified_context",
+          "result": true,
+          "unsafe": ".*"
+        },
+        {
+          "api": "ssl.*create_default_context",
+          "result": true,
+          "safe": ".*"
+        }
+      ],
+      "title": "TLS 客户端缺少主机名校验",
+      "message": "该连接存在未在握手时验证对端主机名的配置路径",
+      "expected": "验证预期主机名",
+      "exclude": "server_side\\s*=\\s*(?!False\\b)\\S"
+    },
+    {
+      "id": "CERTIFICATE",
+      "excludeArguments": {"2":"True"},
+      "api": "(?:^|\\.)wrap_socket$",
+      "object": 0,
+      "events": [
+        {
+          "api": "^<operator>.assignment$",
+          "object": 1,
+          "field": ".check_hostname",
+          "value": 2,
+          "safe": "^True$",
+          "skipUnknown": true
+        },
+        {
+          "api": "^<operator>.assignment$",
+          "object": 1,
+          "field": ".verify_mode",
+          "value": 2,
+          "safe": "\\bCERT_(OPTIONAL|REQUIRED)$",
+          "unsafe": "\\bCERT_NONE$"
+        },
+        {
+          "api": "ssl.*\\bSSLContext\\b",
+          "result": true,
+          "safe": "PROTOCOL_TLS_(CLIENT|SERVER)",
+          "unsafe": "\\bPROTOCOL_(TLS|TLSv1(_[12])?|SSLv23)$"
+        },
+        {
+          "api": "ssl.*_create_unverified_context",
+          "result": true,
+          "unsafe": ".*"
+        },
+        {
+          "api": "ssl.*create_default_context",
+          "result": true,
+          "safe": ".*"
+        }
+      ],
+      "title": "TLS 客户端缺少证书链校验",
+      "message": "该连接存在未要求验证对端证书链的配置路径",
+      "expected": "验证对端证书链",
+      "exclude": "server_side\\s*=\\s*(?!False\\b)\\S"
+    }
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {"origin": "NETWORK", "api": "(?i)socket.*(recv|recvfrom|recvmsg)|SSLObject.*read|SSLSocket.*recv|Response.*(json|iter_content|iter_lines)|ClientResponse.*(read|text|json)|WebSocket.*recv|request.*(get_json|json|body|form)|ConsumerRecord.*value|basic_get|(response|resp|request|message)\\.(text|content|raw|body|data|form|json|GET|POST|value)|\\.(recv|recvfrom|recvmsg)\\s*\\(", "matchCode": true, "ensures": "sensitive"},
+      {"origin": "FILE", "api": "(?i)builtins.*open|open.*(read|readline|readlines)|Path.*(read_text|read_bytes|open)|FileIO.*read|TextIO.*read|BufferedReader.*read|json.*load|yaml.*(safe_load|load)|pickle.*load|csv.*reader|configparser.*get|mmap.*read|os.*read|read_text|read_bytes|readline|readlines|json\\.load|safe_load|pickle\\.load", "matchCode": true, "ensures": "sensitive"},
+      {"origin": "DATABASE", "api": "(?i)cursor.*(fetchone|fetchmany|fetchall)|Result.*(fetchone|fetchmany|fetchall|first|one|one_or_none|all|scalar|scalar_one|scalars)|Session.*(get|execute|scalars)|Query.*(first|one|one_or_none|all)|objects.*(get|filter|all|values|values_list|first)|redis.*(get|mget|hget|hmget)|pymongo.*(find|find_one)|Collection.*(find|find_one)|asyncpg.*(fetch|fetchrow|fetchval)", "ensures": "sensitive"}
+    ],
+    "PROTECTORS": [{"api": "(?i)(encrypt|encrypt_and_digest|Fernet.*encrypt)", "argument": 0, "ensures": "payloadProtected"}],
+    "SINKS": [{"api": "(?i)(requests.*(get|post|put|patch|request)|httpx.*(get|post|put|request)|aiohttp.*request|urlopen|socket.*send|sendall|grpc.*call|producer.*send|basic_publish)", "argument": 0, "secureCodeRegex": "(?i)(https://|ssl|tls|secure_channel)", "requires": ["payloadProtected", "secureChannel"], "severity": "HIGH", "title": "敏感数据传输保护不足", "message": "敏感数据到达网络或消息出口前未证明使用TLS或应用层加密"}]
+  },
+  "CONSTRAINTS": [
+    {"api": "(?i)(requests|httpx|aiohttp|urlopen)", "kind": "FORBID_REGEX", "pattern": "http://", "severity": "HIGH", "title": "使用明文HTTP传输", "message": "网络地址使用http://", "expected": "https://"},
+    {"api": "(?i)(requests|httpx|ssl|urllib3)", "kind": "FORBID_REGEX", "pattern": "(?i)(verify\\s*=\\s*False|CERT_NONE|check_hostname\\s*=\\s*False|_create_unverified_context)", "severity": "CRITICAL", "title": "TLS证书验证被关闭", "message": "客户端关闭证书链或主机名验证", "expected": "verify=True/CERT_REQUIRED/check_hostname=True"}
+  ],
+  "RECOMMENDATION": "使用HTTPS/TLS并保持证书和主机名验证；裸socket和消息载荷使用AEAD或签名。"
+}

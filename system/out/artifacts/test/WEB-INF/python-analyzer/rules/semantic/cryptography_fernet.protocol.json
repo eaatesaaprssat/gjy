@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-FERNET", "SPEC": "cryptography.Fernet", "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"fernet": "Fernet", "key": "bytes"},
+  "EVENTS": {"create": [{"api": ".*\\.fernet\\.Fernet$", "bind": "return"}], "encrypt": [{"method": "^encrypt(_at_time)?$"}], "decrypt": [{"method": "^decrypt(_at_time)?$"}], "rotate": [{"method": "^rotate$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["READY", "rotate", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"], ["USED", "rotate", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "create", "kind": "secureSource", "argument": 0, "message": "Fernet密钥不得硬编码，应由generate_key生成并安全存储"}],
+  "REQUIRES": ["decrypt处理InvalidToken；需要轮换时使用MultiFernet.rotate"], "ENSURES": ["authenticatedEncryption"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/fernet/"
+}

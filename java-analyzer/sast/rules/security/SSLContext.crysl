@@ -1,0 +1,18 @@
+SPEC javax.net.ssl.SSLContext
+
+OBJECTS
+	java.lang.String protocol;
+
+EVENTS
+	g1: getInstance(protocol);
+	g2: getInstance(protocol, _);
+	Get := g1 | g2;
+
+ORDER
+	Get
+
+CONSTRAINTS
+	protocol in {"TLSv1.2", "TLSv1.3"};
+
+ENSURES
+	secureTlsContext[this] after Get;

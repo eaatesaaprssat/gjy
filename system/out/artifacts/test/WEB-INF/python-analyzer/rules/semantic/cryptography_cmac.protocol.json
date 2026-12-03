@@ -1,0 +1,11 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-CMAC",
+  "SPEC": "cryptography.cmac.CMAC",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"context": "CMAC"},
+  "EVENTS": {"create": [{"api": ".*cryptography.*\\.cmac\\.CMAC$", "bind": "return"}], "update": [{"method": "^update$"}], "finalize": [{"method": "^finalize$"}], "verify": [{"method": "^verify$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "finalize", "FINAL"], ["OPEN", "verify", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [{"event": "create", "kind": "argumentContains", "argument": 0, "values": ["AES"], "message": "CMAC应使用AES等批准的分组密码"}],
+  "REQUIRES": ["finalize与verify二选一且只能调用一次"], "ENSURES": ["messageAuthenticated"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/mac/cmac/"
+}

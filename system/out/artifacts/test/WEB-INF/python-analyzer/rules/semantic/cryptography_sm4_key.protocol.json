@@ -1,0 +1,48 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-SM4-KEY",
+  "SPEC": "cryptography.SM4",
+  "LIBRARY": "pyca/cryptography",
+  "IMPORTS": [
+    "cryptography.hazmat.primitives.ciphers.algorithms",
+    "cryptography.hazmat.primitives.ciphers.algorithms.SM4"
+  ],
+  "OBJECTS": {
+    "cipher": "SM4"
+  },
+  "EVENTS": {
+    "create": [
+      {
+        "api": "^cryptography\\.hazmat\\.primitives\\.ciphers\\.algorithms\\.SM4$",
+        "bind": "return"
+      }
+    ]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": [
+      "READY"
+    ],
+    "transitions": [
+      [
+        "START",
+        "create",
+        "READY"
+      ]
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "create",
+      "kind": "argumentLength",
+      "argument": 0,
+      "keyword": "key",
+      "allowed": [
+        16
+      ],
+      "message": "SM4密钥必须为16字节"
+    }
+  ],
+  "REQUIRES": [],
+  "ENSURES": [],
+  "DOCUMENTATION": "GB/T 32907-2016"
+}

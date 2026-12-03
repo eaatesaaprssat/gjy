@@ -1,0 +1,102 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-RSA-KEY",
+  "SPEC": "Crypto.PublicKey.RSA",
+  "LIBRARY": "PyCryptodome",
+  "OBJECTS": {
+    "key": "RsaKey"
+  },
+  "EVENTS": {
+    "generate": [
+      {
+        "api": "(^|\\.)(Crypto|Cryptodome)\\.PublicKey\\.RSA\\.generate$",
+        "bind": "return"
+      }
+    ],
+    "importKey": [
+      {
+        "api": "(^|\\.)(Crypto|Cryptodome)\\.PublicKey\\.RSA\\.import_key$",
+        "bind": "return"
+      }
+    ],
+    "publicKey": [
+      {
+        "method": "^(public_key|publickey)$"
+      }
+    ],
+    "export": [
+      {
+        "method": "^export_key$"
+      }
+    ],
+    "construct": [
+      {
+        "api": "^(Crypto|Cryptodome)\\.PublicKey\\.RSA\\.construct$",
+        "bind": "return"
+      }
+    ]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": [
+      "READY"
+    ],
+    "transitions": [
+      [
+        "START",
+        "generate",
+        "READY"
+      ],
+      [
+        "START",
+        "importKey",
+        "READY"
+      ],
+      [
+        "START",
+        "construct",
+        "READY"
+      ],
+      [
+        "READY",
+        "publicKey",
+        "READY"
+      ],
+      [
+        "READY",
+        "export",
+        "READY"
+      ]
+    ],
+    "reportIncomplete": false
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "generate",
+      "kind": "argumentMin",
+      "argument": 0,
+      "keyword": "bits",
+      "minimum": 2048,
+      "message": "RSA密钥长度不得低于2048位"
+    },
+    {
+      "event": "generate",
+      "kind": "argumentAllowed",
+      "argument": 2,
+      "keyword": "e",
+      "allowed": [
+        65537
+      ],
+      "allowMissing": true,
+      "message": "RSA公钥指数应为65537（PyCryptodome默认即65537）"
+    },
+    {"event": "importKey", "kind": "argumentNotNone", "argument": 0, "keyword": "extern_key", "message": "Crypto.PublicKey.RSA 的 importKey 参数 extern_key 不能为 None 或缺失"},
+    {"event": "construct", "kind": "argumentNotNone", "argument": 0, "keyword": "rsa_components", "message": "Crypto.PublicKey.RSA 的 construct 参数 rsa_components 不能为 None 或缺失"}
+  ],
+  "REQUIRES": [
+    "私钥导出使用PKCS#8和现代保护方案"
+  ],
+  "ENSURES": [
+    "rsaKeyReady"
+  ],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/public_key/rsa.html"
+}

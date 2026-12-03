@@ -1,0 +1,12 @@
+{
+  "ID": "PY-SEM-GMSSL-HMAC-SM3", "SPEC": "gmssl.Sm3Hmac", "LIBRARY": "GmSSL-Python",
+  "OBJECTS": {"context": "Sm3Hmac", "key": "bytes"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm3Hmac$", "bind": "return"}], "update": [{"method": "^update$"}], "mac": [{"method": "^generate_mac$"}], "reset": [{"method": "^reset$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "mac", "FINAL"], ["FINAL", "reset", "OPEN"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentMinLength", "argument": 0, "minimum": 16, "message": "HMAC-SM3密钥不得少于16字节，推荐32字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "HMAC-SM3密钥不得硬编码或来自弱随机数"}
+  ],
+  "REQUIRES": ["接收方应使用常数时间方式比较MAC"], "ENSURES": ["messageAuthenticated"],
+  "DOCUMENTATION": "https://github.com/GmSSL/GmSSL-Python"
+}

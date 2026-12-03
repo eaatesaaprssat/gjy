@@ -1,0 +1,19 @@
+{
+  "ID": "PY-SEM-GMSSL-SM4-CTR", "SPEC": "gmssl.Sm4Ctr", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_LIBRARY_AND_POLICY", "standard": "GB/T 32907-2016 4-5仅规定SM4密钥/分组均128比特", "library": "GmSSL-Python要求CTR IV=16字节", "policy": "同一密钥-IV不得复用且需独立完整性保护"},
+  "OBJECTS": {"cipher": "Sm4Ctr", "key": "bytes", "iv": "bytes"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm4Ctr$", "bind": "return"}], "update": [{"method": "^update$"}], "finish": [{"method": "^finish$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "finish", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4-CTR密钥必须为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "SM4-CTR密钥不得硬编码或来自弱随机数"},
+    {"event": "create", "kind": "argumentLength", "argument": 1, "allowed": [16], "message": "SM4-CTR IV必须为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 1, "message": "SM4-CTR IV不得固定"},
+    {"event": "create", "kind": "pairNonReuse", "arguments": [0, 1], "message": "SM4-CTR不得复用同一密钥与IV组合"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "gmssl.Sm4Ctr 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 1, "keyword": "iv", "message": "gmssl.Sm4Ctr 的 create 参数 iv 不能为 None 或缺失"},
+    {"event": "update", "kind": "argumentNotNone", "argument": 0, "keyword": "data", "message": "gmssl.Sm4Ctr 的 update 参数 data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": [{"event":"update","predicate":"keyConfigured","message":"Update 前同一上下文需要已设置的 key"}, {"event":"update","predicate":"ivConfigured","message":"Update 前同一上下文需要已设置的 iv"}, "CTR只提供保密性，必须采用独立HMAC-SM3；必须调用finish"], "ENSURES": [{"after":"create","predicate":"keyConfigured","when":{"argument":0,"keyword":"key","provided":true}}, {"after":"create","predicate":"ivConfigured","when":{"argument":1,"keyword":"iv","provided":true}}, "sm4CtrCompleted"],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

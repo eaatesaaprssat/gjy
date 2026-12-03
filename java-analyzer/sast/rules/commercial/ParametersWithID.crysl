@@ -1,0 +1,19 @@
+SPEC org.bouncycastle.crypto.params.ParametersWithID
+
+OBJECTS
+	org.bouncycastle.crypto.CipherParameters params;
+	byte[] id;
+
+EVENTS
+	c1: ParametersWithID(params, id);
+	Con := c1;
+
+ORDER
+	Con
+
+CONSTRAINTS
+	length[id] > 0;
+	length[id] <= 8191;
+
+ENSURES
+	generatedSM2ParametersWithID[this] after Con;

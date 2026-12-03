@@ -1,0 +1,150 @@
+{
+  "ID": "PY-SEM-GMSSL-SM3",
+  "SPEC": "gmssl.SM3",
+  "LIBRARY": "py-gmssl / GmSSL-Python",
+  "POLICY": "WHITELIST",
+  "SOURCE": {
+    "type": "GB_STANDARD_AND_LIBRARY_API",
+    "standard": "GB/T 32905-2016 5.1-5.3",
+    "requirements": "消息长度l<2^64比特；输出256比特；填充后按512比特分组",
+    "url": "https://gmssl.github.io/GmSSL-Python/"
+  },
+  "OBJECTS": {
+    "context": "Sm3"
+  },
+  "EVENTS": {
+    "create": [
+      {
+        "api": "(^|\\.)(gmssl\\.)?Sm3$",
+        "bind": "return"
+      }
+    ],
+    "oneShot": [
+      {
+        "api": "(^|\\.)gmssl\\.sm3\\.sm3_hash$|(^|\\.)sm3\\.sm3_hash$|^sm3_hash$",
+        "bind": "call"
+      }
+    ],
+    "update": [
+      {
+        "method": "^update$"
+      }
+    ],
+    "digest": [
+      {
+        "method": "^(digest|hexdigest)$"
+      }
+    ],
+    "reset": [
+      {
+        "method": "^reset$"
+      }
+    ]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": [
+      "FINAL"
+    ],
+    "transitions": [
+      [
+        "START",
+        "create",
+        "OPEN"
+      ],
+      [
+        "START",
+        "oneShot",
+        "FINAL"
+      ],
+      [
+        "OPEN",
+        "update",
+        "OPEN"
+      ],
+      [
+        "OPEN",
+        "digest",
+        "FINAL"
+      ],
+      [
+        "FINAL",
+        "reset",
+        "OPEN"
+      ]
+    ],
+    "reportIncomplete": true
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "oneShot",
+      "kind": "argumentMaxLength",
+      "argument": 0,
+      "maximum": 2305843009213693951,
+      "message": "SM3输入消息必须小于2^64比特",
+      "basis": "GB/T 32905-2016 5.1"
+    },
+    {
+      "event": "update",
+      "kind": "totalArgumentMaxLength",
+      "argument": 0,
+      "counter": "sm3MessageBytes",
+      "maximum": 2305843009213693951,
+      "message": "SM3累计输入消息必须小于2^64比特",
+      "basis": "GB/T 32905-2016 5.1"
+    },
+    {
+      "event": "oneShot",
+      "kind": "passwordInput",
+      "argument": 0,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    },
+    {
+      "event": "update",
+      "kind": "passwordInput",
+      "argument": 0,
+      "identifiers": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase",
+        "userpassword"
+      ],
+      "message": "口令直接进入普通摘要，应使用专用口令哈希"
+    }
+  ],
+  "REQUIRES": [],
+  "ENSURES": [
+    {
+      "predicate": "sm3DigestProduced",
+      "arguments": [
+        "this"
+      ],
+      "after": [
+        "digest",
+        "oneShot"
+      ]
+    }
+  ],
+  "NEGATES": [
+    {
+      "predicate": "sm3DigestProduced",
+      "arguments": [
+        "this"
+      ],
+      "after": "reset"
+    }
+  ],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/",
+  "IMPORTS": [
+    "gmssl.sm3",
+    "gmssl.sm3.sm3_hash"
+  ]
+}

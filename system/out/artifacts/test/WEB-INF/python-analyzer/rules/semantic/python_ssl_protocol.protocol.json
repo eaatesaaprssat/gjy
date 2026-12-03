@@ -1,0 +1,60 @@
+{
+  "ID": "PY-SEM-PYTHON-SSL-PROTOCOL",
+  "SPEC": "python.ssl.protocol",
+  "LIBRARY": "Python standard library ssl",
+  "OBJECTS": {"protocol": "ssl._SSLMethod"},
+  "EVENTS": {
+    "configureSocket": [{"api": "(^|\\.)ssl\\.wrap_socket$", "bind": "call"}],
+    "createContext": [{"api": "(^|\\.)ssl\\.SSLContext$", "bind": "return"}]
+  },
+  "ORDER": {
+    "start": "START",
+    "accepting": ["FINAL"],
+    "transitions": [
+      ["START", "configureSocket", "FINAL"],
+      ["START", "createContext", "FINAL"]
+    ],
+    "reportIncomplete": false
+  },
+  "CONSTRAINTS": [
+    {
+      "event": "configureSocket",
+      "kind": "argumentSourceAllowedContains",
+      "argument": 5,
+      "keyword": "ssl_version",
+      "allowMissing": true,
+      "values": ["PROTOCOL_TLS_CLIENT", "PROTOCOL_TLS_SERVER", "PROTOCOL_TLS"],
+      "disallowed": ["PROTOCOL_SSLv2", "PROTOCOL_SSLv3", "PROTOCOL_TLSv1", "PROTOCOL_TLSv1_1"],
+      "message": "TLS协议版本必须使用安全协议配置，禁止SSLv2、SSLv3、TLS 1.0和TLS 1.1",
+      "basis": {
+        "type": "OFFICIAL_LIBRARY_DOCUMENTATION",
+        "library": "Python ssl",
+        "url": "https://docs.python.org/3/library/ssl.html#ssl.PROTOCOL_TLS_CLIENT"
+      }
+    },
+    {
+      "event": "createContext",
+      "kind": "argumentSourceAllowedContains",
+      "argument": 0,
+      "allowMissing": true,
+      "values": ["PROTOCOL_TLS_CLIENT", "PROTOCOL_TLS_SERVER", "PROTOCOL_TLS"],
+      "disallowed": ["PROTOCOL_SSLv2", "PROTOCOL_SSLv3", "PROTOCOL_TLSv1", "PROTOCOL_TLSv1_1"],
+      "message": "SSLContext协议版本必须使用安全协议配置，禁止SSLv2、SSLv3、TLS 1.0和TLS 1.1",
+      "basis": {
+        "type": "OFFICIAL_LIBRARY_DOCUMENTATION",
+        "library": "Python ssl",
+        "url": "https://docs.python.org/3/library/ssl.html#ssl.SSLContext"
+      }
+    }
+  ],
+  "REQUIRES": [],
+  "ENSURES": [
+    {
+      "predicate": "secureTLSProtocolSelected",
+      "arguments": ["this"],
+      "after": ["configureSocket", "createContext"]
+    }
+  ],
+  "NEGATES": [],
+  "DOCUMENTATION": "https://docs.python.org/3/library/ssl.html"
+}

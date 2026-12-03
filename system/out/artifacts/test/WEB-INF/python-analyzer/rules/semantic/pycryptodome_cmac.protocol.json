@@ -1,0 +1,13 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-CMAC", "SPEC": "Crypto.Hash.CMAC", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"context": "CMAC", "key": "bytes"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Hash\\.CMAC\\.new$", "bind": "return"}], "update": [{"method": "^update$"}], "digest": [{"method": "^(digest|hexdigest)$"}], "verify": [{"method": "^(verify|hexverify)$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "digest", "FINAL"], ["OPEN", "verify", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "keyword": "key", "allowed": [16, 24, 32], "message": "AES-CMAC密钥长度应为16、24或32字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "keyword": "key", "message": "CMAC密钥不得硬编码或使用弱随机数"},
+    {"event": "create", "kind": "argumentContains", "argument": 1, "keyword": "ciphermod", "values": ["AES"], "message": "CMAC应使用AES"}
+  ],
+  "REQUIRES": ["接收方调用verify"], "ENSURES": ["messageAuthenticated"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/hash/cmac.html"
+}

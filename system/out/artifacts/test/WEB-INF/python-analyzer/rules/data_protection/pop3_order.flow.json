@@ -1,0 +1,7 @@
+{
+  "ID": "PY-POP3-STARTTLS", "SPEC": "python.securityflow.Pop3TlsOrder", "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "邮件访问协议传输保护基线", "IMPORTS": ["^poplib(\\.|$)"],
+  "EVENTS": {"DIRECT": []},
+  "ORDER_CHECKS": [{"id": "ORDER", "useApi": "(?i)^(user|pass_)(?:\\s|$)", "requiredApi": "(?i)^(stls|POP3_SSL)(?:\\s|$)", "sameReceiver": false, "direction": "BEFORE", "severity": "HIGH", "title": "POP3凭据发送前未建立TLS", "message": "POP3认证前没有找到STLS", "expected": "POP3_SSL或先stls()", "confidence": "MEDIUM-ORDER-SEMANTIC"}],
+  "RECOMMENDATION": "使用POP3_SSL，或连接后先stls再发送凭据。"
+}

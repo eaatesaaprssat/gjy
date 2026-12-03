@@ -1,0 +1,21 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-CHACHA20-POLY1305", "SPEC": "cryptography.ChaCha20Poly1305", "LIBRARY": "pyca/cryptography", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "OFFICIAL_LIBRARY_DOCUMENTATION", "url": "https://cryptography.io/en/stable/hazmat/primitives/aead/", "requirements": "key=32 bytes; nonce=12 bytes; never reuse nonce with a key"},
+  "OBJECTS": {"key": "bytes", "nonce": "bytes"},
+  "EVENTS": {"create": [{"api": ".*\\.ChaCha20Poly1305$", "bind": "return"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [32], "message": "ChaCha20-Poly1305密钥必须为32字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "ChaCha20-Poly1305密钥必须来自密码安全随机源或受控密钥管理"},
+    {"event": "encrypt", "kind": "argumentLength", "argument": 0, "allowed": [12], "message": "ChaCha20-Poly1305 nonce必须为12字节"},
+    {"event": "encrypt", "kind": "secureSource", "argument": 0, "message": "ChaCha20-Poly1305 nonce必须唯一且不得硬编码"},
+    {"event": "encrypt", "kind": "nonReuse", "argument": 0, "message": "同一密钥下不得复用nonce"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "cryptography.ChaCha20Poly1305 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "encrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "nonce", "message": "cryptography.ChaCha20Poly1305 的 encrypt 参数 nonce 不能为 None 或缺失"},
+    {"event": "encrypt", "kind": "argumentNotNone", "argument": 1, "keyword": "data", "message": "cryptography.ChaCha20Poly1305 的 encrypt 参数 data 不能为 None 或缺失"},
+    {"event": "decrypt", "kind": "argumentNotNone", "argument": 0, "keyword": "nonce", "message": "cryptography.ChaCha20Poly1305 的 decrypt 参数 nonce 不能为 None 或缺失"},
+    {"event": "decrypt", "kind": "argumentNotNone", "argument": 1, "keyword": "data", "message": "cryptography.ChaCha20Poly1305 的 decrypt 参数 data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["解密必须由decrypt完成标签验证"], "ENSURES": ["confidentiality", "integrity"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/aead/"
+}

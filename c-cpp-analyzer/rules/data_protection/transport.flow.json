@@ -1,0 +1,178 @@
+{
+  "ID": "CPP-DATA-TRANSPORT",
+  "SPEC": "cpp.securityflow.DataInTransit",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "传输机密性、完整性、证书链及主机名验证项目基线",
+  "IMPORTS": [
+    "(^|/)(sys/socket|winsock2|curl/curl|openssl/(ssl|tls|bio)|amqp|mongoose|civetweb)\\.h(pp)?$",
+    "^(boost/(asio|beast)(/.*)?\\.h(pp)?|Poco/Net/.*\\.h(pp)?|QtNetwork/.*|grpc(pp)?/.*\\.h(pp)?|event2/.*\\.h)$",
+    "(^|/)(stdio|unistd|fcntl|sys/mman|windows)\\.h$",
+    "^(fstream|istream|iostream)$",
+    "(^|/)(sqlite3|mysql|libpq-fe|sql|sqlext|hiredis|mongoc/mongoc|bson/bson)\\.h$",
+    "^pqxx(/.*)?$",
+    "^soci(/.*)?$",
+    "(^|/)(openssl/(evp|hmac)|sodium)\\.h$"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|mobile|credential|authorization|密钥|口令)",
+  "CONNECTION_CHECKS": [
+    {
+      "id": "HOSTNAME",
+      "api": "^SSL_connect$",
+      "object": 1,
+      "events": [
+        {
+          "api": "^SSL_(set1_host|add1_host)$",
+          "object": 1,
+          "value": 2,
+          "unsafe": "^(?:<unknown>\\s*)?(?:NULL|nullptr|0|\"\")$",
+          "safe": "^(?!(?:<unknown>\\s*)?(?:NULL|nullptr|0|\"\")$).+"
+        },
+        {
+          "api": "^SSL_new$",
+          "result": true,
+          "from": 1
+        },
+        {
+          "api": "^SSL_CTX_new(_ex)?$",
+          "result": true,
+          "unsafe": ".*"
+        }
+      ],
+      "title": "TLS 客户端缺少主机名校验",
+      "message": "该连接存在未在握手时验证对端主机名的配置路径",
+      "expected": "验证预期主机名"
+    },
+    {
+      "id": "CERTIFICATE",
+      "api": "^SSL_connect$",
+      "object": 1,
+      "events": [
+        {
+          "api": "^SSL(_CTX)?_set_verify$",
+          "object": 1,
+          "value": 2,
+          "safe": "\\bSSL_VERIFY_PEER\\b",
+          "unsafe": "\\bSSL_VERIFY_NONE\\b|^0$"
+        },
+        {
+          "api": "^SSL_new$",
+          "result": true,
+          "from": 1
+        },
+        {
+          "api": "^SSL_CTX_new(_ex)?$",
+          "result": true,
+          "unsafe": ".*"
+        }
+      ],
+      "title": "TLS 客户端缺少证书链校验",
+      "message": "该连接存在未要求验证对端证书链的配置路径",
+      "expected": "验证对端证书链"
+    }
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)^(recv|recvfrom|recvmsg|recvmmsg|SSL_read|SSL_read_ex|BIO_read|mg_read|mg_websocket_read|evbuffer_remove|uv_read|asio.*read|boost.*read|receiveBytes)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(QNetworkReply.*readAll|QIODevice.*readAll|WebSocket.*receive|http.*read)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets|fgetws)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread|readv|preadv|ReadFile|ifstream.*read|istream.*read|std::getline|getline|getdelim|mmap)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(ifstream.*(get|getline)|istream.*(get|getline)|filebuf.*sgetn)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_(blob|text|text16|int|int64|double|value)|mysql_fetch_row|mysql_fetch_lengths|PQgetvalue|redisCommand|redisvCommand|bson_iter_(utf8|binary|int32|int64|double)|pqxx.*(operator|as)|soci.*(get|fetch))",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^SQLGetData\\b",
+        "argument": 3,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)^mongoc_cursor_next\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^EVP_EncryptUpdate$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "payloadProtected"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "payloadProtected"
+      },
+      {
+        "api": "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$",
+        "inputArgumentIndex": 3,
+        "outputArgumentIndex": 1,
+        "ensures": "payloadProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)^(send|sendto|write|curl_easy_perform|grpc_call_start_batch|amqp_basic_publish|SSL_write)\\b",
+        "argument": 1,
+        "secureCodeRegex": "(?i)(SSL_write|https://|TLS|grpc.*secure)",
+        "requires": [
+          "payloadProtected",
+          "secureChannel"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据传输保护不足",
+        "message": "敏感数据到达网络出口前未证明使用TLS或应用层密码保护"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(curl_easy_setopt|curl_easy_perform)",
+      "kind": "FORBID_REGEX",
+      "pattern": "http://",
+      "severity": "HIGH",
+      "title": "使用明文HTTP传输",
+      "message": "libcurl使用http://",
+      "expected": "https://"
+    },
+    {
+      "api": "(?i)(curl_easy_setopt|SSL_CTX_set_verify|SSL_set_verify)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(CURLOPT_SSL_VERIFYPEER.*0|CURLOPT_SSL_VERIFYHOST.*0|SSL_VERIFY_NONE)",
+      "severity": "CRITICAL",
+      "title": "TLS证书验证被关闭",
+      "message": "证书链或主机名验证被禁用",
+      "expected": "SSL_VERIFY_PEER且校验证书和主机名"
+    }
+  ],
+  "RECOMMENDATION": "使用TLS并校验证书链、主机名；裸socket或MQ载荷使用AEAD/签名。"
+}

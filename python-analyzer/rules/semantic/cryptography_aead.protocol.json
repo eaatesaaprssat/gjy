@@ -1,0 +1,16 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-AESGCM", "SPEC": "cryptography.AESGCM", "LIBRARY": "pyca/cryptography", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "OFFICIAL_LIBRARY_DOCUMENTATION", "url": "https://cryptography.io/en/stable/hazmat/primitives/aead/", "requirements": "AESGCM key=16/24/32 bytes; whitelist nonce=12 bytes; never reuse nonce with a key"},
+  "OBJECTS": {"key": "bytes", "nonce": "bytes"},
+  "EVENTS": {"create": [{"api": ".*\\.AESGCM$", "bind": "return"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16, 24, 32], "message": "AES-GCM密钥必须为16、24或32字节", "basis": "cryptography AESGCM API"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "AES-GCM密钥必须来自密码安全随机源或受控密钥管理", "basis": "项目白名单安全策略"},
+    {"event": "encrypt", "kind": "argumentLength", "argument": 0, "allowed": [12], "message": "白名单采用12字节AES-GCM nonce", "basis": "cryptography文档引用的NIST 96-bit推荐"},
+    {"event": "encrypt", "kind": "secureSource", "argument": 0, "message": "AES-GCM nonce必须唯一且不得硬编码", "basis": "cryptography AESGCM API"},
+    {"event": "encrypt", "kind": "nonReuse", "argument": 0, "message": "同一AES-GCM对象不得重复使用nonce", "basis": "cryptography AESGCM API"}
+  ],
+  "REQUIRES": ["解密由decrypt执行标签验证；InvalidTag必须作为失败处理"], "ENSURES": ["confidentiality", "integrity"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/aead/"
+}

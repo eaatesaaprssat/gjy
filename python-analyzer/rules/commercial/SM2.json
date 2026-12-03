@@ -1,0 +1,16 @@
+{
+  "algorithm": "SM2",
+  "sourceCrySL": ["ParametersWithID.crysl", "ParametersWithRandom.crysl", "SM2Engine.crysl", "SM2Signer.crysl", "SM2KeyPairGenerator.crysl"],
+  "apiBindings": ["gmssl.sm2.CryptSM2", "gmssl.sm2.CryptSM2.sign", "gmssl.sm2.CryptSM2.sign_with_sm3"],
+  "constraints": ["private key encoding == 32 bytes and scalar must be valid", "public key is a valid SM2 point", "ciphertext order is C1C3C2", "signing random k is fresh and cryptographically secure"],
+  "rules": {
+    "sm2_hardcoded_private_key": {"id": "PY-GM-SM2-001", "title": "SM2 私钥硬编码", "severity": "CRITICAL", "category": "HARDCODED_KEY"},
+    "sm2_private_key_length": {"id": "PY-GM-SM2-002", "title": "SM2 私钥编码长度错误", "severity": "HIGH", "category": "KEY_LENGTH"},
+    "sm2_public_key_length": {"id": "PY-GM-SM2-003", "title": "SM2 公钥编码长度错误", "severity": "HIGH", "category": "KEY_LENGTH"},
+    "sm2_ciphertext_order": {"id": "PY-GM-SM2-004", "title": "SM2 密文排列不是 C1C3C2", "severity": "HIGH", "category": "PARAMETER"},
+    "sm2_mode_implicit": {"id": "PY-GM-SM2-005", "title": "SM2 密文排列依赖库默认值", "severity": "MEDIUM", "category": "PARAMETER"},
+    "sm2_fixed_sign_random": {"id": "PY-GM-SM2-006", "title": "SM2 签名随机数固定或重复", "severity": "CRITICAL", "category": "WEAK_RANDOM"},
+    "sm2_weak_sign_random": {"id": "PY-GM-SM2-007", "title": "SM2 签名随机数来自弱随机源", "severity": "CRITICAL", "category": "WEAK_RANDOM"}
+  },
+  "translationLimitations": "可静态检查编码长度、常量来源和 mode；椭圆曲线点合法性、私钥标量范围和跨多次执行的 k 唯一性需运行时或密码库验证。"
+}

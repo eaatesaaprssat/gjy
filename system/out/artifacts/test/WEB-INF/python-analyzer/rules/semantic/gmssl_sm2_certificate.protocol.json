@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-GMSSL-SM2-CERT", "SPEC": "gmssl.Sm2Certificate", "LIBRARY": "GmSSL-Python",
+  "OBJECTS": {"certificate": "Sm2Certificate"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm2Certificate$", "bind": "return"}], "import": [{"method": "^import_pem$"}], "inspect": [{"method": "^get_(raw|serial_number|issuer|subject|subject_public_key|validity)$"}], "verify": [{"method": "^verify_by_ca_certificate$"}]},
+  "ORDER": {"start": "START", "accepting": ["IMPORTED", "VERIFIED"], "transitions": [["START", "create", "EMPTY"], ["EMPTY", "import", "IMPORTED"], ["IMPORTED", "inspect", "IMPORTED"], ["IMPORTED", "verify", "VERIFIED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [],
+  "REQUIRES": ["证书必须先导入；作为信任依据前必须使用受信CA证书验证并检查有效期和身份"], "ENSURES": ["certificateParsed", "certificateVerified"],
+  "DOCUMENTATION": "https://github.com/GmSSL/GmSSL-Python"
+}

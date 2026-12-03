@@ -1,0 +1,127 @@
+{
+  "ID": "CPP-KEY-LIFECYCLE",
+  "SPEC": "PKCS#11",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "(^|/)(pkcs11(t)?|cryptoki)\\.h$"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "BACKUP",
+      "RESTORE",
+      "DESTROY"
+    ],
+    "external": [
+      "PKCS#11无通用轮转命令，需要新密钥替换关系或台账证明",
+      "WrapKey/UnwrapKey提供包裹导出与导入证据，备份持久性和恢复验证待核验"
+    ],
+    "knownKeysOnly": false,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    }
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^(?:C_GenerateKey)$",
+      "state": "GENERATE_REQUESTED",
+      "client": 1,
+      "outputKey": 5
+    },
+    {
+      "api": "^(?:C_GenerateKeyPair)$",
+      "state": "GENERATE_REQUESTED",
+      "client": 1,
+      "outputKey": 8
+    },
+    {
+      "api": "^(?:C_EncryptInit|C_DecryptInit|C_SignInit|C_VerifyInit)$",
+      "state": "USE",
+      "client": 1,
+      "key": 3
+    },
+    {
+      "api": "^(?:C_DestroyObject)$",
+      "state": "DESTROY_REQUESTED",
+      "client": 1,
+      "key": 2
+    },
+    {
+      "api": "^(?:C_WrapKey)$",
+      "state": "BACKUP_REQUESTED",
+      "client": 1,
+      "key": 4,
+      "outputBlob": 5,
+      "nonNullArguments": [
+        5
+      ]
+    },
+    {
+      "api": "^(?:C_UnwrapKey)$",
+      "state": "RESTORE_REQUESTED",
+      "client": 1,
+      "restoreBlob": 4,
+      "outputKey": 8
+    }
+  ],
+  "DOCUMENTATION": [
+    "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/cs01/pkcs11-spec-v3.1-cs01.pdf"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^(?:C_GenerateKey)$"
+      },
+      {
+        "api": "^(?:C_GenerateKeyPair)$"
+      },
+      {
+        "api": "^(?:C_EncryptInit|C_DecryptInit|C_SignInit|C_VerifyInit)$"
+      },
+      {
+        "api": "^(?:C_DestroyObject)$"
+      },
+      {
+        "api": "^(?:C_WrapKey)$"
+      },
+      {
+        "api": "^(?:C_UnwrapKey)$"
+      }
+    ]
+  }
+}

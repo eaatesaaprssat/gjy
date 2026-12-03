@@ -1,0 +1,14 @@
+SPEC com.nimbusds.jwt.JWTParser
+
+OBJECTS
+	java.lang.String token;
+
+FORBIDDEN
+	parse(java.lang.String);
+
+EVENTS
+	p1: parse(token);
+	Parse := p1;
+
+ORDER
+	Parse

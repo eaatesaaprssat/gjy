@@ -1,0 +1,11 @@
+RULE CPP-LIBC-WEAK-RANDOM
+SPEC libc.Random
+LIBRARY libc
+IMPORT "^(stdlib\\.h|cstdlib|random)$"
+POLICY WHITELIST
+START START
+ACCEPT DONE
+EVENT generate CALL "^(rand|rand_r|random|drand48|lrand48|srand|srandom|srand48)$" BIND call
+ORDER START generate DONE
+CONSTRAINT generate ARG 0 FORBIDDEN MESSAGE "项目禁止使用非密码学伪随机源及其播种接口"
+END

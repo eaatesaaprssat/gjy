@@ -1,0 +1,40 @@
+SPEC java.security.KeyFactory
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	java.lang.String algorithm;
+	java.security.spec.KeySpec keySpec;
+	java.security.PrivateKey privateKey;
+	java.security.PublicKey publicKey;
+   
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+
+	gpr1: privateKey = generatePrivate(keySpec);
+	GenPriv := gpr1;
+	
+	gpu1: publicKey = generatePublic(keySpec);
+	GenPubl := gpu1;
+    
+ORDER
+	Get, (GenPriv | GenPubl)*
+
+CONSTRAINTS
+	algorithm in {"RSA", "DiffieHellman", "DH", "DSA", "EC", "ECDH", "ECDHC", "ECDSA", "ElGamal", "X.509",
+		"McElieceKobaraImai", "McEliecePointcheval", "McElieceFujisaki", "McEliece", "McEliece-CCA2", "NH",
+		"QTESLA", "Rainbow", "SPHINCS256", "XMSS", "XMSSMT"};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"DiffieHellman", "DH", "DSA", "EC", "ECDH", "ECDHC",
+		"ECDSA", "RSA", "ElGamal", "X.509", "McElieceKobaraImai", "McEliecePointcheval", "McElieceFujisaki",
+		"McEliece", "McEliece-CCA2", "NH", "QTESLA", "Rainbow", "SPHINCS256", "XMSS", "XMSSMT"};
+
+REQUIRES
+	speccedKey[keySpec, _];	
+	
+ENSURES
+	generatedKeyFactory[this, algorithm] after Get;
+	generatedPrivkey[privateKey] after GenPriv;
+	generatedPubkey[publicKey] after GenPubl;

@@ -1,0 +1,15 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-SCRYPT",
+  "SPEC": "cryptography.Scrypt",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"kdf": "Scrypt", "salt": "bytes"},
+  "EVENTS": {"create": [{"api": ".*\\.Scrypt$", "bind": "return"}], "derive": [{"method": "^derive$"}], "verify": [{"method": "^verify$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "READY"], ["READY", "derive", "FINAL"], ["READY", "verify", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentMinLength", "argument": 0, "keyword": "salt", "minimum": 16, "message": "scrypt盐至少应为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "keyword": "salt", "message": "scrypt盐应随机生成且不得固定"},
+    {"event": "create", "kind": "argumentMin", "argument": 2, "keyword": "n", "minimum": 16384, "message": "scrypt参数n不得低于2^14"}
+  ],
+  "REQUIRES": ["n必须为2的幂；对象只能使用一次"], "ENSURES": ["keyDerived"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/key-derivation-functions/"
+}

@@ -1,0 +1,31 @@
+{
+  "ID": "CPP-CRYPTO-USAGE",
+  "SPEC": "CPP.CryptoUsage",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^(?:openssl|gmssl|mbedtls)/"
+  ],
+  "EVENTS": {
+    "CHECKED": [
+      {
+        "api": "^(?:MD5|SHA(?:1|224|256|384|512)|sm3_digest|EVP_Digest)$"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "kind": "PASSWORD_DIGEST",
+      "api": "^(?:MD5|SHA(?:1|224|256|384|512)|sm3_digest|EVP_Digest)$",
+      "title": "口令直接进入普通摘要，应使用专用口令哈希",
+      "message": "口令直接进入普通摘要，应使用专用口令哈希",
+      "argument": 0,
+      "passwordExpression": "(?:\\([\\w\\s*]+\\)\\s*)?(?:\\w+(?:\\.|->))*(?:password|passwd|pwd|passphrase|userPassword)(?:\\.getBytes\\([^()]*\\))?"
+    }
+  ],
+  "DOWNGRADE": {
+    "failureCondition": "!\\s*(?:(?:\\w+\\.)*(?:has|supports|isAvailable|providerHas)(?:Sm[234]|Aes|Cipher|Crypto|Provider)(?:Available)?\\s*\\([^()]*\\))",
+    "unprotectedReturn": "return\\s+(?:this\\.)?(?:data|plain(?:text)?|input|payload|message)\\s*;?",
+    "availableCondition": "(?:(?:\\w+\\.)*(?:has|supports|isAvailable|providerHas)(?:Sm[234]|Aes|Cipher|Crypto|Provider)(?:Available)?\\s*\\([^()]*\\))",
+    "weakAlternative": "(?:EVP_(?:aes_\\d+|des|sm4)_ecb\\(\\)|(?:AES|DES)_ecb_encrypt\\(.*\\)|(?:Cipher\\.)?getInstance\\(\"(?:AES|DES|SM4)/ECB/[^\"]+\"(?:,.*)?\\))"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "ID": "JAVA-DATA-CACHE",
+  "SPEC": "java.securityflow.DataInCache",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "缓存数据机密性、完整性和最小驻留项目基线",
+  "IMPORTS": [
+    "^(javax|jakarta)\\.(servlet|persistence|cache)(\\.|$)",
+    "^org\\.springframework\\.(web|data|jdbc|cache)(\\.|$)",
+    "^java\\.(net|sql|io|nio)(\\.|$)",
+    "^(redis\\.clients|net\\.spy\\.memcached|com\\.github\\.benmanes\\.caffeine|com\\.google\\.common\\.cache|org\\.ehcache|com\\.hazelcast)(\\.|$)",
+    "^javax\\.crypto(\\.|$)",
+    "^org\\.springframework\\.security\\.crypto(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|secret|token|private.?key|id.?card|identity|mobile|credential|session|密钥|口令|身份证)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(getParameter|getHeader|getInputStream|getReader|getBody|bodyToMono|ResponseBody.*(string|bytes)|Socket.*getInputStream)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)Files.*(readAllBytes|readString|readAllLines)|InputStream.*read|ObjectInputStream.*readObject|readValue",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)ResultSet.*get|JdbcTemplate.*(query|queryForObject|queryForList)|Repository.*find|EntityManager.*find|Query.*(getResultList|getSingleResult)|Session.*(get|find|list)|MongoTemplate.*find|SqlSession.*select",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(Cipher.*doFinal|\\.encrypt|PasswordEncoder.*encode)",
+        "argument": 0,
+        "ensures": "cacheProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(Cache.*(put|putIfAbsent)|ValueOperations.*set|RedisTemplate.*(set|opsForValue)|Jedis.*(set|mset|hset)|Caffeine.*put|Ehcache.*put|IMap.*put|MemcachedClient.*(set|add|replace))",
+        "requires": [
+          "cacheProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文进入缓存",
+        "message": "Joern数据流未证明敏感数据写入本地或分布式缓存前已经加密或完整性保护"
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感缓存值在写入前使用AEAD或KMS封装，并设置必要的TTL、访问控制和清理策略；不要把序列化误认为加密。"
+}

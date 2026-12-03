@@ -1,0 +1,242 @@
+{
+  "ID": "PY-KEY-LIFECYCLE",
+  "SPEC": "AWS KMS",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "^boto3(\\.|$)"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "DESTROY"
+    ],
+    "external": [
+      "AWS生成的托管密钥由服务维护持久性与恢复，需核验KMS与审计配置",
+      "导入材料的备份与恢复责任由客户承担，需要外部台账"
+    ],
+    "knownKeysOnly": false,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    },
+    "importedRequires": [
+      "BACKUP",
+      "RESTORE"
+    ],
+    "reimportRestores": true
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^(?:create_key)$",
+      "state": "GENERATE_REQUESTED",
+      "client": 0,
+      "result": true,
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:disable_key)$",
+      "state": "DISABLED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:enable_key)$",
+      "state": "ENABLED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:schedule_key_deletion)$",
+      "state": "PENDING_DELETION",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:cancel_key_deletion)$",
+      "state": "CANCEL_DELETION",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:rotate_key_on_demand)$",
+      "state": "ROTATE_REQUESTED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:enable_key_rotation)$",
+      "state": "ROTATION_CONFIGURED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:disable_key_rotation)$",
+      "state": "ROTATION_DISABLED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:import_key_material)$",
+      "state": "IMPORT_REQUESTED",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:delete_imported_key_material)$",
+      "state": "MATERIAL_ABSENT",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    },
+    {
+      "api": "^(?:encrypt|decrypt|sign|generate_data_key|generate_mac)$",
+      "state": "USE",
+      "client": 0,
+      "keyword": "KeyId",
+      "clientFactory": {
+        "api": "boto3.*client$",
+        "argumentPatterns": {
+          "1": "[\"']kms[\"']"
+        }
+      }
+    }
+  ],
+  "KEY_ACCESSORS": [
+    "KeyId",
+    "KeyMetadata"
+  ],
+  "DOCUMENTATION": [
+    "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html",
+    "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-on-demand.html",
+    "https://docs.aws.amazon.com/kms/latest/cryptographic-details/durability-protection.html"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^(?:create_key)$"
+      },
+      {
+        "api": "^(?:disable_key)$"
+      },
+      {
+        "api": "^(?:enable_key)$"
+      },
+      {
+        "api": "^(?:schedule_key_deletion)$"
+      },
+      {
+        "api": "^(?:cancel_key_deletion)$"
+      },
+      {
+        "api": "^(?:rotate_key_on_demand)$"
+      },
+      {
+        "api": "^(?:enable_key_rotation)$"
+      },
+      {
+        "api": "^(?:disable_key_rotation)$"
+      },
+      {
+        "api": "^(?:import_key_material)$"
+      },
+      {
+        "api": "^(?:delete_imported_key_material)$"
+      },
+      {
+        "api": "^(?:encrypt|decrypt|sign|generate_data_key|generate_mac)$"
+      }
+    ]
+  }
+}

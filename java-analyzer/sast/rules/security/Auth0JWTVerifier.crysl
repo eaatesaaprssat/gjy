@@ -1,0 +1,19 @@
+SPEC com.auth0.jwt.interfaces.JWTVerifier
+
+OBJECTS
+	java.lang.String token;
+	com.auth0.jwt.interfaces.DecodedJWT decoded;
+
+EVENTS
+	v1: decoded = verify(token);
+	v2: decoded = verify(decoded);
+	Verify := v1 | v2;
+
+ORDER
+	Verify+
+
+REQUIRES
+	generatedJwtVerifier[this];
+
+ENSURES
+	verifiedJwt[decoded] after Verify;

@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-ECC-KEY", "SPEC": "Crypto.PublicKey.ECC", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"key": "EccKey"},
+  "EVENTS": {"generate": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.PublicKey\\.ECC\\.generate$", "bind": "return"}], "importKey": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.PublicKey\\.ECC\\.import_key$", "bind": "return"}], "publicKey": [{"method": "^public_key$"}], "export": [{"method": "^export_key$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "generate", "READY"], ["START", "importKey", "READY"], ["READY", "publicKey", "READY"], ["READY", "export", "READY"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "generate", "kind": "argumentAllowed", "argument": 0, "keyword": "curve", "allowed": ["P-256", "p256", "prime256v1", "secp256r1", "NIST P-256", "P-384", "p384", "secp384r1", "NIST P-384", "P-521", "p521", "secp521r1", "NIST P-521", "Ed25519", "Ed448", "Curve25519", "Curve448"], "message": "ECC曲线必须属于不低于256位或现代Ed/X曲线白名单"}],
+  "REQUIRES": ["签名与密钥协商使用不同密钥；私钥导出加密"], "ENSURES": ["eccKeyReady"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/public_key/ecc.html"
+}

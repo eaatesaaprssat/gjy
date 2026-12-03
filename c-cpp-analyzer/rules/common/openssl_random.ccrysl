@@ -1,0 +1,16 @@
+RULE CPP-OPENSSL-RANDOM
+SPEC OpenSSL.RAND
+LIBRARY OpenSSL
+IMPORT "(^|/)openssl/rand\\.h$"
+STANDARD OpenSSL RAND API
+POLICY WHITELIST
+START START
+ACCEPT DONE
+EVENT generate CALL "^RAND_(bytes|priv_bytes|bytes_ex)$" BIND call
+EVENT seed CALL "^RAND_seed$" BIND call
+ORDER START generate DONE
+ORDER START seed DONE
+CONSTRAINT generate ARG -1 RETURN_CHECKED MESSAGE "必须检查RAND_bytes/RAND_priv_bytes返回值"
+CONSTRAINT generate ARG 0 PRIVATE_RANDOM WHENARG 0 "(?i)(key|secret|private)" MESSAGE "生成密钥或私密材料时应使用RAND_priv_bytes"
+CONSTRAINT seed ARG 0 NOT_HARDCODED MESSAGE "固定RAND_seed不提供有效熵；OpenSSL默认DRBG会自动从受信系统源播种，通常不应手工固定播种"
+END

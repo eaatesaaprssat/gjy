@@ -1,0 +1,39 @@
+SPEC java.security.SecureRandom
+
+OBJECTS
+	byte[] seed;
+	long longSeed;
+	java.lang.String algorithm;
+	byte[] output;
+	int bound;
+	int randomInt;
+
+EVENTS
+	c1: SecureRandom();
+	g1: getInstance(algorithm);
+	g2: getInstanceStrong();
+	Con := c1 | g1 | g2;
+	s1: setSeed(seed);
+	s2: setSeed(longSeed);
+	Seed := s1 | s2;
+	n1: nextBytes(output);
+	n2: randomInt = nextInt();
+	n3: randomInt = nextInt(bound);
+	Next := n1 | n2 | n3;
+
+ORDER
+	Con, Seed?, Next+
+
+CONSTRAINTS
+	algorithm in {"DRBG", "NativePRNG", "NativePRNGBlocking", "Windows-PRNG", "PKCS11"};
+	bound > 0;
+
+REQUIRES
+	randomized[seed];
+	randomized[longSeed];
+
+ENSURES
+	randomized[this] after Con;
+	randomized[output] after n1;
+	randomized[randomInt] after n2;
+	randomized[randomInt] after n3;

@@ -1,0 +1,11 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-EDDSA",
+  "SPEC": "cryptography.EdDSAPrivateKey",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"privateKey": "Ed25519PrivateKey|Ed448PrivateKey"},
+  "EVENTS": {"create": [{"api": ".*\\.(Ed25519PrivateKey|Ed448PrivateKey)\\.generate$", "bind": "return"}], "sign": [{"method": "^sign$"}], "publicKey": [{"method": "^public_key$"}], "serialize": [{"method": "^private_bytes$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY"], "transitions": [["START", "create", "READY"], ["READY", "sign", "READY"], ["READY", "publicKey", "READY"], ["READY", "serialize", "READY"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "serialize", "kind": "argumentSourceAllowedContains", "argument": 2, "values": ["BestAvailableEncryption"], "message": "EdDSA私钥序列化必须使用BestAvailableEncryption"}],
+  "REQUIRES": ["私钥必须安全保存"], "ENSURES": ["signatureCreated"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/asymmetric/ed25519/"
+}

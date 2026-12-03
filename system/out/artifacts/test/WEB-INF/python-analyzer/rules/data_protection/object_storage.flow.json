@@ -1,0 +1,57 @@
+{
+  "ID": "PY-DATA-OBJECT-STORAGE",
+  "SPEC": "py.securityflow.ObjectStorage",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "对象存储客户端载荷机密性检查；服务端加密策略需独立核验",
+  "IMPORTS": [
+    "^(builtins|io|pathlib|os|mmap|json|yaml|pickle|csv|configparser)(\\.|$)",
+    "^(socket|ssl|requests|httpx|aiohttp|urllib|urllib3|websockets|flask|django|fastapi|starlette|grpc|kafka|pika)(\\.|$)",
+    "^(sqlite3|sqlalchemy|django\\.db|pymysql|mysql|psycopg|psycopg2|asyncpg|redis|pymongo|motor)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)",
+    "^logging(\\.|$)",
+    "^(boto3|botocore)(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|phone|credential|密钥|口令|身份证)",
+  "DOCUMENTATION": [
+    "https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/put_object.html"
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)socket.*(recv|recvfrom|recvmsg)|SSLObject.*read|SSLSocket.*recv|Response.*(json|iter_content|iter_lines)|ClientResponse.*(read|text|json)|WebSocket.*recv|request.*(get_json|json|body|form)|ConsumerRecord.*value|basic_get|(response|resp|request|message)\\.(text|content|raw|body|data|form|json|GET|POST|value)|\\.(recv|recvfrom|recvmsg)\\s*\\(",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)builtins.*open|open.*(read|readline|readlines)|Path.*(read_text|read_bytes|open)|FileIO.*read|TextIO.*read|BufferedReader.*read|json.*load|yaml.*(safe_load|load)|pickle.*load|csv.*reader|configparser.*get|mmap.*read|os.*read|read_text|read_bytes|readline|readlines|json\\.load|safe_load|pickle\\.load",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)cursor.*(fetchone|fetchmany|fetchall)|Result.*(fetchone|fetchmany|fetchall|first|one|one_or_none|all|scalar|scalar_one|scalars)|Session.*(get|execute|scalars)|Query.*(first|one|one_or_none|all)|objects.*(get|filter|all|values|values_list|first)|redis.*(get|mget|hget|hmget)|pymongo.*(find|find_one)|Collection.*(find|find_one)|asyncpg.*(fetch|fetchrow|fetchval)",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(encrypt|encrypt_and_digest)",
+        "ensures": "confidential"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(put_object|upload_fileobj|upload_file)",
+        "requires": [
+          "confidential"
+        ],
+        "severity": "MEDIUM",
+        "title": "对象存储上传载荷的客户端保护未证明",
+        "message": "数据流或敏感字段到达上传接口，尚未证明客户端加密；需另行核验桶端加密、授权和数据分类，不能据此认定云端明文存储"
+      }
+    ]
+  },
+  "RECOMMENDATION": "核验客户端加密或受控服务端加密及访问策略；序列化、摘要和签名不提供载荷机密性。"
+}

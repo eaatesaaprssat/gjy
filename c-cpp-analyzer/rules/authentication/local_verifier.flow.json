@@ -1,0 +1,36 @@
+{
+  "ID": "CPP-LOCAL-VERIFIER",
+  "SPEC": "Local authentication adapter",
+  "CATEGORY": "AUTHENTICATION",
+  "PREFILTER_SYMBOLS": [
+    "jwt_decode",
+    "EVP_DigestVerifyFinal",
+    "crypto_sign_verify_detached",
+    "crypto_pwhash_str_verify"
+  ],
+  "EVENTS": {
+    "CHECK": [
+      {
+        "api": "^jwt_decode$",
+        "arity": 4,
+        "success": "0"
+      },
+      {
+        "api": "^crypto_sign_verify_detached$",
+        "arity": 4,
+        "success": "0"
+      },
+      {
+        "api": "^crypto_pwhash_str_verify$",
+        "arity": 3,
+        "success": "0"
+      },
+      {
+        "api": "^EVP_DigestVerifyFinal$",
+        "arity": 3,
+        "success": "1"
+      }
+    ]
+  },
+  "LOCAL_CONSTANT_SUCCESS": true
+}

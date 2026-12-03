@@ -1,0 +1,50 @@
+SPEC org.bouncycastle.crypto.signers.SM2Signer
+
+OBJECTS
+	org.bouncycastle.crypto.Digest digest;
+	org.bouncycastle.crypto.signers.DSAEncoding encoding;
+	boolean forSigning;
+	org.bouncycastle.crypto.CipherParameters params;
+	byte inputByte;
+	byte[] input;
+	int inputOffset;
+	int inputLength;
+	byte[] signature;
+	boolean verified;
+
+EVENTS
+	c1: SM2Signer();
+	c2: SM2Signer(digest);
+	c3: SM2Signer(encoding);
+	c4: SM2Signer(encoding, digest);
+	Con := c1 | c2 | c3 | c4;
+	i1: init(forSigning, params);
+	Init := i1;
+	u1: update(inputByte);
+	u2: update(input, inputOffset, inputLength);
+	Update := u1 | u2;
+	s1: signature = generateSignature();
+	Sign := s1;
+	v1: verified = verifySignature(signature);
+	Verify := v1;
+	r1: reset();
+	Reset := r1;
+
+ORDER
+	Con, (Init, Update+, (Sign | Verify), Reset?)+
+
+CONSTRAINTS
+	inputOffset >= 0;
+	inputLength > 0;
+	length[input] >= inputOffset + inputLength;
+	callTo[c2] => instanceOf[digest, org.bouncycastle.crypto.digests.SM3Digest];
+	callTo[c4] => instanceOf[digest, org.bouncycastle.crypto.digests.SM3Digest];
+	callTo[c3] => instanceOf[encoding, org.bouncycastle.crypto.signers.StandardDSAEncoding];
+	callTo[c4] => instanceOf[encoding, org.bouncycastle.crypto.signers.StandardDSAEncoding];
+	forSigning in {true} => noCallTo[Verify];
+	forSigning in {false} => noCallTo[Sign];
+	forSigning in {true} => instanceOf[params, org.bouncycastle.crypto.params.ParametersWithRandom];
+	forSigning in {false} => instanceOf[params, org.bouncycastle.crypto.params.ECPublicKeyParameters];
+
+ENSURES
+	sm2Signature[signature] after Sign;

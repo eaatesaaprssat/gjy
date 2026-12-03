@@ -1,0 +1,64 @@
+{
+  "ID": "PY-DATA-EXPORT",
+  "SPEC": "python.securityflow.DataExport",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据导出机密性、完整性和下载保护项目基线",
+  "IMPORTS": [
+    "^(builtins|io|pathlib|csv|json|pickle)(\\.|$)",
+    "^(pandas|openpyxl|xlsxwriter)(\\.|$)",
+    "^(flask|django|fastapi|starlette)(\\.|$)",
+    "^(sqlite3|sqlalchemy|pymysql|mysql|psycopg|psycopg2|asyncpg|pymongo)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|identity|mobile|credential|customer|user|report|export|密钥|口令|身份证|导出|报表)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "DATABASE",
+        "api": "(?i)cursor.*fetch|Result.*(fetch|first|one|all|scalar)|Session.*(get|execute|scalars)|Query.*(first|one|all)|objects.*(get|filter|all|values)|Collection.*find|asyncpg.*fetch",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)open.*(read|readline|readlines)|Path.*(read_text|read_bytes)|json.*load|pickle.*load",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)request.*(get_json|json|body|form)|(request|response)\\.(data|json|body|text)",
+        "matchCode": true,
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(encrypt|encrypt_and_digest|Fernet.*encrypt)",
+        "argument": 0,
+        "ensures": "exportProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(csv.*writerow|writerows|DataFrame.*(to_csv|to_excel|to_json)|to_csv|to_excel|json.*dump|pickle.*dump|Workbook.*save|send_file|FileResponse|StreamingResponse|StreamingHttpResponse|HttpResponse|Path.*(write_text|write_bytes))",
+        "requires": [
+          "exportProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据导出缺少保护",
+        "message": "数据库、文件或请求数据写入CSV、JSON、Excel、序列化文件或下载响应前未找到加密或签名保护证据"
+      },
+      {
+        "api": "^write\\s+.*\\bopen\\(\\s*['\"][^'\"]+\\.(?:csv|json|xlsx?|txt)['\"][^)]*\\)\\.write\\(",
+        "requires": [
+          "exportProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据导出缺少保护",
+        "message": "数据库、文件或请求数据写入CSV、JSON、Excel、序列化文件或下载响应前未找到加密或签名保护证据",
+        "matchCode": true
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感导出文件使用AEAD或加密容器，下载接口还应执行授权、审计、一次性链接或有效期控制；CSV、JSON、Excel格式不等于加密。"
+}

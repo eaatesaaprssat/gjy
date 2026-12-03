@@ -1,0 +1,13 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-CIPHER", "SPEC": "cryptography.Cipher", "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"cipher": "Cipher"},
+  "EVENTS": {"create": [{"api": ".*\\.ciphers\\.base\\.Cipher$|.*\\.ciphers\\.Cipher$", "bind": "return"}], "encryptor": [{"method": "^encryptor$"}], "decryptor": [{"method": "^decryptor$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encryptor", "USED"], ["READY", "decryptor", "USED"], ["USED", "encryptor", "USED"], ["USED", "decryptor", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentSourceAllowedContains", "argument": 0, "values": ["algorithms.SM4", "protocol:cryptography.SM4", "algorithms.AES", "algorithms.Camellia", "algorithms.ChaCha20"], "disallowed": ["TripleDES", "Blowfish", "ARC4", "CAST5", "IDEA", "SEED"], "message": "白名单仅允许SM4、AES、Camellia或ChaCha20算法对象", "basis": "cryptography非decrepit算法与项目白名单策略"},
+    {"event": "create", "kind": "argumentSourceAllowedContains", "argument": 1, "values": ["modes.GCM", "modes.CBC", "modes.CTR", "modes.CFB", "modes.CFB8", "modes.OFB", "modes.XTS", "None"], "disallowed": ["ECB"], "message": "模式必须属于GCM/CBC/CTR/CFB/OFB/XTS白名单；禁止ECB", "basis": "cryptography modes API；非AEAD模式仍需独立完整性保护"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "algorithm", "message": "cryptography.Cipher 的 create 参数 algorithm 不能为 None 或缺失"}
+  ],
+  "REQUIRES": ["CBC/CTR还必须配合MAC；GCM应先处理AAD并最终验证标签"], "ENSURES": ["cipherConfigured"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/symmetric-encryption/"
+}

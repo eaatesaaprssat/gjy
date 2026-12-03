@@ -1,0 +1,158 @@
+{
+  "ID": "JAVA-LOCAL-KEY-LIFECYCLE",
+  "SPEC": "JCA local keys",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "^java\\.security(\\.|$)",
+    "^javax\\.crypto(\\.|$)"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "BACKUP",
+      "RESTORE",
+      "DESTROY"
+    ],
+    "external": [
+      "生成新密钥仅表示生成事件，轮转需要替换关系证据",
+      "KeyStore.store提供持久化调用证据，存储保护与恢复测试需核验",
+      "Destroyable.destroy的成功与实现支持情况需核验"
+    ],
+    "knownKeysOnly": true,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    }
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^(javax\\.crypto\\.KeyGenerator\\.generateKey|java\\.security\\.KeyPairGenerator\\.generateKeyPair):",
+      "state": "GENERATE_REQUESTED",
+      "result": true
+    },
+    {
+      "api": "^java\\.security\\.KeyFactory\\.generate(Private|Public):",
+      "state": "IMPORT_REQUESTED",
+      "result": true
+    },
+    {
+      "api": "^javax\\.crypto\\.spec\\.SecretKeySpec\\.<init>:",
+      "state": "IMPORT_REQUESTED",
+      "outputKey": 0
+    },
+    {
+      "api": "^javax\\.crypto\\.Cipher\\.init:",
+      "state": "USE",
+      "key": 2
+    },
+    {
+      "api": "^javax\\.crypto\\.Mac\\.init:",
+      "state": "USE",
+      "key": 1
+    },
+    {
+      "api": "^java\\.security\\.Signature\\.init(Sign|Verify):",
+      "state": "USE",
+      "key": 1
+    },
+    {
+      "api": "^javax\\.crypto\\.KeyAgreement\\.init:",
+      "state": "USE",
+      "key": 1
+    },
+    {
+      "api": "^(javax\\.security\\.auth\\.Destroyable|javax\\.crypto\\.(SecretKey|spec\\.SecretKeySpec)|java\\.security\\.(PrivateKey|Key))\\.destroy:",
+      "state": "DESTROY_REQUESTED",
+      "key": 0
+    },
+    {
+      "api": "^java\\.security\\.KeyStore\\.setKeyEntry:",
+      "state": "BACKUP_BOUND",
+      "key": 2,
+      "container": 0
+    },
+    {
+      "api": "^java\\.security\\.KeyStore\\.store:",
+      "state": "BACKUP_PERSISTED",
+      "container": 0
+    }
+  ],
+  "KEY_BINDINGS": [
+    {
+      "api": "^java\\.security\\.KeyPair\\.get(Private|Public):",
+      "key": 0
+    }
+  ],
+  "DOCUMENTATION": [
+    "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/KeyStore.html",
+    "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/security/auth/Destroyable.html"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^(javax\\.crypto\\.KeyGenerator\\.generateKey|java\\.security\\.KeyPairGenerator\\.generateKeyPair):"
+      },
+      {
+        "api": "^java\\.security\\.KeyFactory\\.generate(Private|Public):"
+      },
+      {
+        "api": "^javax\\.crypto\\.spec\\.SecretKeySpec\\.<init>:"
+      },
+      {
+        "api": "^javax\\.crypto\\.Cipher\\.init:"
+      },
+      {
+        "api": "^javax\\.crypto\\.Mac\\.init:"
+      },
+      {
+        "api": "^java\\.security\\.Signature\\.init(Sign|Verify):"
+      },
+      {
+        "api": "^javax\\.crypto\\.KeyAgreement\\.init:"
+      },
+      {
+        "api": "^(javax\\.security\\.auth\\.Destroyable|javax\\.crypto\\.(SecretKey|spec\\.SecretKeySpec)|java\\.security\\.(PrivateKey|Key))\\.destroy:"
+      },
+      {
+        "api": "^java\\.security\\.KeyStore\\.setKeyEntry:"
+      },
+      {
+        "api": "^java\\.security\\.KeyStore\\.store:"
+      }
+    ]
+  }
+}

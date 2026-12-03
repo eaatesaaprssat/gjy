@@ -1,0 +1,33 @@
+SPEC io.jsonwebtoken.JwtParser
+
+OBJECTS
+	java.lang.CharSequence token;
+	byte[] detachedPayload;
+	java.io.InputStream detachedStream;
+	io.jsonwebtoken.Jws signedJwt;
+
+FORBIDDEN
+	parseUnsecuredContent(java.lang.CharSequence);
+	parseUnsecuredClaims(java.lang.CharSequence);
+	parseContentJwt(java.lang.CharSequence);
+	parseClaimsJwt(java.lang.CharSequence);
+
+EVENTS
+	p1: signedJwt = parseSignedContent(token);
+	p2: signedJwt = parseSignedContent(token, detachedPayload);
+	p3: signedJwt = parseSignedContent(token, detachedStream);
+	p4: signedJwt = parseSignedClaims(token);
+	p5: signedJwt = parseSignedClaims(token, detachedPayload);
+	p6: signedJwt = parseSignedClaims(token, detachedStream);
+	p7: signedJwt = parseContentJws(token);
+	p8: signedJwt = parseClaimsJws(token);
+	ParseSigned := p1 | p2 | p3 | p4 | p5 | p6 | p7 | p8;
+
+ORDER
+	ParseSigned+
+
+REQUIRES
+	generatedVerifiedJwtParser[this];
+
+ENSURES
+	verifiedJwt[signedJwt] after ParseSigned;

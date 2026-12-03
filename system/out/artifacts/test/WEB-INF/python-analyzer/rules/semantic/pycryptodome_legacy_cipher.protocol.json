@@ -1,0 +1,10 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-LEGACY-CIPHER", "SPEC": "Crypto.Cipher.Legacy", "LIBRARY": "PyCryptodome",
+  "IMPORTS": ["Crypto.Cipher.DES", "Crypto.Cipher.DES3", "Crypto.Cipher.ARC2", "Crypto.Cipher.ARC4", "Crypto.Cipher.Blowfish", "Crypto.Cipher.CAST", "Crypto.Cipher.*"],
+  "OBJECTS": {"cipher": "LegacyCipher"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Cipher\\.(DES|DES3|ARC2|ARC4|Blowfish|CAST)\\.new$", "bind": "return"}]},
+  "ORDER": {"start": "START", "accepting": ["BLOCKED"], "transitions": [["START", "create", "BLOCKED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "create", "kind": "forbidden", "message": "DES/3DES/RC2/RC4/Blowfish/CAST属于旧密码，不应在新系统中使用"}],
+  "REQUIRES": ["迁移到AES-GCM/EAX或ChaCha20-Poly1305"], "ENSURES": [],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/stable/src/features.html"
+}

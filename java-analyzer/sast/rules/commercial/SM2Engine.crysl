@@ -1,0 +1,38 @@
+SPEC org.bouncycastle.crypto.engines.SM2Engine
+
+OBJECTS
+	org.bouncycastle.crypto.engines.SM2Engine.Mode sm2Mode;
+	org.bouncycastle.crypto.Digest digest;
+	boolean forEncryption;
+	org.bouncycastle.crypto.CipherParameters params;
+	byte[] input;
+	int inputOffset;
+	int inputLength;
+	byte[] result;
+
+FORBIDDEN
+	SM2Engine();
+	SM2Engine(org.bouncycastle.crypto.Digest);
+
+EVENTS
+	c2: SM2Engine(sm2Mode);
+	c4: SM2Engine(digest, sm2Mode);
+	Con := c2 | c4;
+	i1: init(forEncryption, params);
+	Init := i1;
+	p1: result = processBlock(input, inputOffset, inputLength);
+	Process := p1;
+
+ORDER
+	Con, (Init, Process+)+
+
+CONSTRAINTS
+	inputOffset >= 0;
+	inputLength > 0;
+	length[input] >= inputOffset + inputLength;
+	callTo[c4] => instanceOf[digest, org.bouncycastle.crypto.digests.SM3Digest];
+	forEncryption in {true} => instanceOf[params, org.bouncycastle.crypto.params.ParametersWithRandom];
+	forEncryption in {false} => instanceOf[params, org.bouncycastle.crypto.params.ECPrivateKeyParameters];
+
+ENSURES
+	sm2Ciphertext[result] after Process;

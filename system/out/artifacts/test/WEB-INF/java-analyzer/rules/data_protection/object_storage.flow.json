@@ -1,0 +1,71 @@
+{
+  "ID": "JAVA-DATA-OBJECT-STORAGE",
+  "SPEC": "java.securityflow.ObjectStorage",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "对象存储客户端载荷机密性检查；服务端加密策略需独立核验",
+  "IMPORTS": [
+    "^(javax|jakarta)\\.(servlet|persistence)(\\.|$)",
+    "^org\\.springframework\\.(web|data|jdbc)(\\.|$)",
+    "^java\\.(net|sql|io|nio|util\\.Scanner)(\\.|$)",
+    "^okhttp3(\\.|$)",
+    "^org\\.apache\\.http(\\.|$)",
+    "^io\\.netty(\\.|$)",
+    "^org\\.apache\\.kafka(\\.|$)",
+    "^com\\.rabbitmq(\\.|$)",
+    "^org\\.(hibernate|mybatis)(\\.|$)",
+    "^redis\\.clients(\\.|$)",
+    "^org\\.springframework\\.data\\.(redis|mongodb)(\\.|$)",
+    "^com\\.mongodb(\\.|$)",
+    "^com\\.fasterxml\\.jackson(\\.|$)",
+    "^javax\\.crypto(\\.|$)",
+    "^org\\.springframework\\.security\\.crypto(\\.|$)",
+    "^software\\.amazon\\.awssdk(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|pwd|secret|private.?key|token|id.?card|identity|mobile|phone|bank|credential|密钥|口令|身份证|手机号)",
+  "DOCUMENTATION": [
+    "https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/best-practices-s3-uploads.html"
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(getParameter|getParameterMap|getParameterValues|getHeader|getHeaders|getInputStream|getReader|bodyToMono|bodyToFlux|getBody)|ServerRequest.*(body|formData|queryParam|headers)|ResponseBody.*(string|bytes|byteStream)|HttpEntity.*getContent|Socket.*getInputStream|URLConnection.*getInputStream|HttpResponse.*body|ConsumerRecord.*value|Message.*getBody|ByteBuf.*read(Byte|Bytes|CharSequence)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)Files.*(readAllBytes|readString|readAllLines|lines|newInputStream|newBufferedReader)|ObjectInputStream.*readObject|Scanner.*(next|nextLine)|readValue",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(FileInputStream|FileReader|BufferedReader|RandomAccessFile|FileChannel|InputStream).*read",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)ResultSet.*get|JdbcTemplate.*(query|queryForObject|queryForList)|Repository.*find|EntityManager.*find|Query.*(getResultList|getSingleResult)|Session.*(get|find|list|uniqueResult)|RedisTemplate.*(get|multiGet)|ValueOperations.*get|Jedis.*(get|mget|hget)|MongoTemplate.*(find|findOne)|MongoCollection.*find|SqlSession.*select|findBy|queryForObject",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(Cipher.*doFinal|\\.encrypt)",
+        "ensures": "confidential"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(S3(Client|AsyncClient).*putObject|RequestBody.*from(Bytes|String|InputStream))",
+        "requires": [
+          "confidential"
+        ],
+        "severity": "MEDIUM",
+        "title": "对象存储上传载荷的客户端保护未证明",
+        "message": "数据流或敏感字段到达上传接口，尚未证明客户端加密；需另行核验桶端加密、授权和数据分类，不能据此认定云端明文存储"
+      }
+    ]
+  },
+  "RECOMMENDATION": "核验客户端加密或受控服务端加密及访问策略；序列化、摘要和签名不提供载荷机密性。"
+}

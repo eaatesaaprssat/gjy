@@ -1,0 +1,22 @@
+{
+  "ID": "PY-SEM-GMSSL-ZUC", "SPEC": "gmssl.Zuc", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 33133.2-2021 5.1-5.2", "requirements": "CK=128比特，IV=128比特，输出长度等于输入LENGTH", "libraryNote": "GmSSL-Python不支持128-EEA3/128-EIA3，只提供Zuc(key,iv)->update->finish"},
+  "OBJECTS": {"cipher": "Zuc", "key": "bytes", "iv": "bytes"},
+  "EVENTS": {
+    "create": [{"api": "(^|\\.)gmssl\\.Zuc$|(^|\\.)(ZUC|Zuc)$", "bind": "return"}],
+    "oneShot": [{"api": ".*\\.(zuc128|zuc_128|zuc_encrypt)$", "bind": "call"}],
+    "update": [{"method": "^update$"}], "finish": [{"method": "^finish$"}]
+  },
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["START", "oneShot", "FINAL"], ["OPEN", "update", "OPEN"], ["OPEN", "finish", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "ZUC-128密钥必须为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "ZUC密钥不得硬编码或来自弱随机数"},
+    {"event": "create", "kind": "argumentLength", "argument": 1, "allowed": [16], "message": "ZUC-128 IV必须为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 1, "message": "ZUC IV不得固定"},
+    {"event": "create", "kind": "pairNonReuse", "arguments": [0, 1], "message": "ZUC不得复用同一密钥与IV组合"},
+    {"event": "oneShot", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "ZUC-128密钥必须为16字节"},
+    {"event": "oneShot", "kind": "argumentLength", "argument": 1, "allowed": [16], "message": "ZUC-128 IV必须为16字节"}
+  ],
+  "REQUIRES": ["ZUC只提供保密性，普通应用数据还必须配合HMAC-SM3；同一密钥-IV组合不得复用"], "ENSURES": ["zucOperationCompleted"],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

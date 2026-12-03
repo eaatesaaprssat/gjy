@@ -1,0 +1,143 @@
+{
+  "ID": "JAVA-DATA-TRANSPORT",
+  "SPEC": "java.securityflow.DataInTransit",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "传输机密性、完整性、证书链及主机名验证项目基线",
+  "IMPORTS": [
+    "^(javax|jakarta)\\.(servlet|persistence)(\\.|$)",
+    "^javax\\.net\\.ssl(\\.|$)",
+    "^org\\.springframework\\.(web|data|jdbc)(\\.|$)",
+    "^java\\.(net|sql|io|nio|util\\.Scanner)(\\.|$)",
+    "^okhttp3(\\.|$)",
+    "^org\\.apache\\.http(\\.|$)",
+    "^io\\.netty(\\.|$)",
+    "^org\\.apache\\.kafka(\\.|$)",
+    "^com\\.rabbitmq(\\.|$)",
+    "^org\\.(hibernate|mybatis)(\\.|$)",
+    "^redis\\.clients(\\.|$)",
+    "^org\\.springframework\\.data\\.(redis|mongodb)(\\.|$)",
+    "^com\\.mongodb(\\.|$)",
+    "^com\\.fasterxml\\.jackson(\\.|$)",
+    "^javax\\.crypto(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|mobile|credential|authorization|密钥|口令|身份证)",
+  "EMPTY_METHODS": [
+    {
+      "signature": "\\.checkServerTrusted:void\\(java\\.security\\.cert\\.X509Certificate\\[\\],java\\.lang\\.String(?:,(?:java\\.net\\.Socket|javax\\.net\\.ssl\\.SSLEngine))?\\)$",
+      "id": "EMPTY-TRUST-CHECK",
+      "title": "证书链校验方法为空",
+      "message": "服务端证书校验方法直接返回，使用该实现时不会校验证书链",
+      "expected": "验证证书链或委托可信 TrustManager"
+    }
+  ],
+  "CONNECTION_CHECKS": [
+    {
+      "id": "HOSTNAME",
+      "api": "^javax\\.net\\.ssl\\.SSLSocket\\.startHandshake:",
+      "object": 0,
+      "events": [
+        {
+          "api": "^javax\\.net\\.ssl\\.SSLSocket\\.setSSLParameters:",
+          "object": 0,
+          "from": 1
+        },
+        {
+          "api": "^javax\\.net\\.ssl\\.SSLParameters\\.setEndpointIdentificationAlgorithm:",
+          "object": 0,
+          "value": 1,
+          "safe": "^\"(HTTPS|LDAPS)\"$",
+          "unsafe": "^(null|\"\")$"
+        },
+        {
+          "api": "^javax\\.net\\.ssl\\.SSLSocket\\.getSSLParameters:",
+          "result": true,
+          "from": 0
+        },
+        {
+          "api": "^javax\\.net\\.ssl\\.SSLSocketFactory\\.createSocket:",
+          "result": true,
+          "unsafe": ".*"
+        }
+      ],
+      "title": "TLS 客户端缺少主机名校验",
+      "message": "该连接存在未在握手时验证对端主机名的配置路径",
+      "expected": "验证预期主机名"
+    }
+  ],
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(getParameter|getParameterMap|getParameterValues|getHeader|getHeaders|getInputStream|getReader|bodyToMono|bodyToFlux|getBody)|ServerRequest.*(body|formData|queryParam|headers)|ResponseBody.*(string|bytes|byteStream)|HttpEntity.*getContent|Socket.*getInputStream|URLConnection.*getInputStream|HttpResponse.*body|ConsumerRecord.*value|Message.*getBody|ByteBuf.*read(Byte|Bytes|CharSequence)",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)Files.*(readAllBytes|readString|readAllLines|lines|newInputStream|newBufferedReader)|ObjectInputStream.*readObject|Scanner.*(next|nextLine)|readValue",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)(FileInputStream|FileReader|BufferedReader|RandomAccessFile|FileChannel|InputStream).*read",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)ResultSet.*get|JdbcTemplate.*(query|queryForObject|queryForList)|Repository.*find|EntityManager.*find|Query.*(getResultList|getSingleResult)|Session.*(get|find|list|uniqueResult)|RedisTemplate.*(get|multiGet)|ValueOperations.*get|Jedis.*(get|mget|hget)|MongoTemplate.*(find|findOne)|MongoCollection.*find|SqlSession.*select|findBy|queryForObject",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(Cipher.*doFinal|\\.encrypt)",
+        "argument": 0,
+        "ensures": "payloadProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(HttpClient.*send|OkHttp.*execute|Call.*execute|RestTemplate.*(exchange|postFor|put)|WebClient.*(retrieve|exchange)|Socket.*(send|write)|KafkaTemplate.*send|RabbitTemplate.*convertAndSend)",
+        "argument": 0,
+        "secureCodeRegex": "(?i)(https://|Https|SSL|TLS|SSLSocket)",
+        "requires": [
+          "payloadProtected",
+          "secureChannel"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据传输保护不足",
+        "message": "敏感数据到达网络或消息出口前未证明使用HTTPS/TLS或应用层加密"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(HttpClient|OkHttp|RestTemplate|WebClient|URLConnection|URI|URL)",
+      "kind": "FORBID_REGEX",
+      "pattern": "http://",
+      "severity": "HIGH",
+      "title": "使用明文HTTP传输",
+      "message": "网络地址使用http://",
+      "expected": "https://"
+    },
+    {
+      "api": "(?i)(HostnameVerifier|TrustManager|SSLContext)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(return\\s+true|trustAll|ALLOW_ALL|NoopHostnameVerifier|SSL_VERIFY_NONE)",
+      "severity": "CRITICAL",
+      "title": "TLS证书或主机名验证被绕过",
+      "message": "检测到信任所有证书或主机名的实现",
+      "expected": "严格验证证书链和主机名"
+    },
+    {
+      "api": "^javax\\.net\\.ssl\\.HttpsURLConnection\\.set(Default)?HostnameVerifier:",
+      "kind": "FORBID_TRUE_CALLBACK",
+      "argument": 1,
+      "severity": "HIGH",
+      "title": "主机名验证器无条件放行",
+      "message": "注册的主机名验证回调直接返回 true",
+      "expected": "验证目标主机名"
+    }
+  ],
+  "RECOMMENDATION": "使用TLS 1.2/1.3并启用证书链和主机名校验；裸Socket或消息载荷使用AEAD/签名保护。"
+}

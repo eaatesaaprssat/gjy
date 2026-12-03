@@ -1,0 +1,19 @@
+[
+  {
+    "name": "idCardNumber",
+    "kind": "data",
+    "aliases": ["certNo"]
+  },
+  {
+    "name": "customer-records.csv",
+    "kind": "file"
+  },
+  {
+    "name": "customer_profile",
+    "kind": "database"
+  },
+  {
+    "name": "customer_db",
+    "kind": "database"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "ID": "CPP-CLASSIC-PROTOCOLS", "SPEC": "cpp.securityflow.ClassicProtocols", "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "RFC 8996、RFC 9325、RFC 4513及OpenSSL/libcurl安全基线",
+  "IMPORTS": ["(^|/)(openssl/ssl|curl/curl|ldap|libldap|mbedtls/ssl|gnutls/gnutls|libssh2|jwt)\\.h$"],
+  "EVENTS": {"DIRECT": []},
+  "CONSTRAINTS": [
+    {"api": "(?i)(SSL_CTX_new|SSL_CTX_set_min_proto_version|SSL_set_min_proto_version|mbedtls_ssl_conf_min_version|gnutls_priority_set_direct)", "kind": "FORBID_REGEX", "pattern": "(?i)(SSLv2_method|SSLv3_method|TLSv1_method|TLSv1_1_method|SSL2_VERSION|SSL3_VERSION|TLS1_VERSION|TLS1_1_VERSION|VERS-TLS1\\.[01]|mbedtls_ssl_conf_min_version\\s*\\([^,]+,\\s*3\\s*,\\s*[012]\\s*\\))", "severity": "CRITICAL", "title": "使用已废弃TLS/SSL版本", "message": "TLS最低版本允许SSLv2、SSLv3、TLS 1.0或TLS 1.1", "expected": "TLS1_2_VERSION或TLS1_3_VERSION"},
+    {"api": "(?i)curl_easy_setopt", "kind": "FORBID_REGEX", "pattern": "(?i)(CURL_SSLVERSION_(SSLv2|SSLv3|TLSv1(?:_0|_1)?)|CURLOPT_USE_SSL\\s*,\\s*CURLUSESSL_NONE|CURLOPT_PROTOCOLS(?:_STR)?[^;]*(CURLPROTO_HTTP|CURLPROTO_FTP|CURLPROTO_TELNET|CURLPROTO_LDAP)|['\"](?:http|ftp|telnet|ldap)://)", "severity": "HIGH", "title": "libcurl允许不安全版本或明文协议", "message": "libcurl被配置为旧TLS版本、禁用TLS或允许经典明文协议", "expected": "TLS 1.2/1.3并只允许HTTPS/LDAPS/FTPS等安全协议"},
+    {"api": "(?i)(ldap_initialize|ldap_init|ldap_simple_bind_s|ldap_simple_bind)", "kind": "FORBID_REGEX", "pattern": "(?i)(['\"]ldap://|ldap_simple_bind(_s)?\\s*\\([^,]+,\\s*(NULL|['\"]\\s*['\"])\\s*,\\s*(NULL|['\"]\\s*['\"]))", "severity": "CRITICAL", "title": "LDAP明文或匿名绑定", "message": "LDAP连接未使用TLS，或simple bind使用空身份/口令", "expected": "ldaps://或StartTLS，并使用非空凭据/SASL/证书"}
+  ],
+  "ORDER_CHECKS": [
+    {"id": "LDAP-STARTTLS", "useApi": "(?i)ldap_simple_bind(_s)?", "requiredApi": "(?i)ldap_start_tls_s", "sameReceiver": true, "useReceiverArgument": 0, "requiredReceiverArgument": 0, "direction": "BEFORE", "severity": "HIGH", "title": "LDAP绑定前未建立TLS", "message": "同一LDAP连接在simple bind前没有找到StartTLS", "expected": "ldap_start_tls_s成功后再绑定", "confidence": "HIGH-CPG-CONTROLFLOW"}
+  ],
+  "RECOMMENDATION": "将TLS最低版本设为1.2；限制libcurl协议；LDAP绑定前使用LDAPS或StartTLS并禁止空凭据。"
+}

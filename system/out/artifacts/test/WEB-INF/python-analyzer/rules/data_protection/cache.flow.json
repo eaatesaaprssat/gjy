@@ -1,0 +1,63 @@
+{
+  "ID": "PY-DATA-CACHE",
+  "SPEC": "python.securityflow.DataInCache",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "缓存数据机密性、完整性和最小驻留项目基线",
+  "IMPORTS": [
+    "^(socket|ssl|requests|httpx|aiohttp|flask|django|fastapi|starlette)(\\.|$)",
+    "^(sqlite3|sqlalchemy|pymysql|mysql|psycopg|psycopg2|asyncpg|pymongo|motor)(\\.|$)",
+    "^(redis|aioredis|django\\.core\\.cache|flask_caching|diskcache|pymemcache|pylibmc|cachetools|functools)(\\.|$)",
+    "^(cryptography|Crypto|Cryptodome|gmssl)(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|secret|token|private.?key|id.?card|identity|mobile|credential|session|密钥|口令|身份证)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)socket.*recv|Response.*(json|text|content)|ClientResponse.*(read|text|json)|request.*(get_json|json|body|form)|(response|request)\\.(text|content|body|data|json)",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)open.*(read|readline|readlines)|Path.*(read_text|read_bytes)|json.*load|pickle.*load|yaml.*load",
+        "matchCode": true,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)cursor.*fetch|Result.*(fetch|first|one|all|scalar)|Session.*(get|execute|scalars)|Query.*(first|one|all)|objects.*(get|filter|all|values)|Collection.*find|asyncpg.*fetch",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(encrypt|encrypt_and_digest|Fernet.*encrypt)",
+        "argument": 0,
+        "ensures": "cacheProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(cache.*(set|add|get_or_set)|redis.*(set|mset|hset)|aioredis.*(set|mset|hset)|diskcache.*set|flask_caching.*set|pymemcache.*(set|set_many)|pylibmc.*(set|set_multi))",
+        "requires": [
+          "cacheProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文进入缓存",
+        "message": "Joern数据流未证明敏感数据写入Django、Redis、Memcached或本地磁盘缓存前已经加密"
+      },
+      {
+        "api": "^set\\s+.*\\bredis\\.(?:StrictRedis|Redis)\\([^)]*\\)\\.set\\(",
+        "requires": [
+          "cacheProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文进入缓存",
+        "message": "Joern数据流未证明敏感数据写入Django、Redis、Memcached或本地磁盘缓存前已经加密",
+        "matchCode": true
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感缓存值写入前使用AEAD/KMS保护并设置TTL和清理策略；pickle、JSON和普通序列化不属于加密。"
+}

@@ -1,0 +1,11 @@
+{
+  "ID": "PY-SEM-CRYPTOGRAPHY-XDH",
+  "SPEC": "cryptography.X25519/X448",
+  "LIBRARY": "pyca/cryptography",
+  "OBJECTS": {"privateKey": "X25519PrivateKey|X448PrivateKey"},
+  "EVENTS": {"create": [{"api": ".*\\.(X25519PrivateKey|X448PrivateKey)\\.generate$", "bind": "return"}], "exchange": [{"method": "^exchange$"}], "publicKey": [{"method": "^public_key$"}], "serialize": [{"method": "^private_bytes$"}]},
+  "ORDER": {"start": "START", "accepting": ["EXCHANGED"], "transitions": [["START", "create", "READY"], ["READY", "publicKey", "READY"], ["READY", "serialize", "READY"], ["READY", "exchange", "EXCHANGED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "serialize", "kind": "argumentSourceAllowedContains", "argument": 2, "values": ["BestAvailableEncryption"], "message": "X25519/X448私钥导出必须使用BestAvailableEncryption"}],
+  "REQUIRES": ["exchange产生的共享秘密必须输入HKDF等KDF后再作为密钥"], "ENSURES": ["sharedSecretProduced"],
+  "DOCUMENTATION": "https://cryptography.io/en/stable/hazmat/primitives/asymmetric/x25519/"
+}

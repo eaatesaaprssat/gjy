@@ -1,0 +1,18 @@
+{
+  "ID": "PY-SEM-GMSSL-SM9-ENC-USER-KEY", "SPEC": "gmssl.Sm9EncKey", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 41389-2022 6.3.1c,6.5.2", "requirements": "用户加密私钥由加密主私钥、用户ID及hid=3产生；解密使用接收方ID对应私钥", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"key": "Sm9EncKey"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm9EncKey$", "bind": "return"}], "fromExtract": [{"method": "^extract_key$", "bind": "return", "fromSpec": "Sm9EncMasterKey"}], "importPrivate": [{"method": "^import_encrypted_private_key_info_pem$"}], "exportPrivate": [{"method": "^export_encrypted_private_key_info_pem$"}], "decrypt": [{"method": "^decrypt$"}], "getId": [{"method": "^get_id$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "EMPTY"], ["START", "fromExtract", "READY"], ["EMPTY", "importPrivate", "READY"], ["READY", "decrypt", "USED"], ["READY", "getId", "READY"], ["READY", "exportPrivate", "READY"], ["USED", "decrypt", "USED"], ["USED", "getId", "USED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "importPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导入SM9用户加密私钥必须提供解密口令"},
+    {"event": "exportPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导出SM9用户加密私钥必须使用口令加密保护"}
+  ],
+  "REQUIRES": [{"predicate": "sm9EncUserKey", "arguments": ["this"], "after": "decrypt", "message": "SM9解密必须使用由加密主私钥提取或安全导入的用户加密私钥"}],
+  "ENSURES": [
+    {"predicate": "sm9EncUserKey", "arguments": ["this"], "after": ["fromExtract", "importPrivate"]},
+    {"predicate": "sm9PlaintextRecovered", "arguments": ["this"], "after": "decrypt"}
+  ],
+  "NEGATES": [],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

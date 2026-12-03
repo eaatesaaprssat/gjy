@@ -1,0 +1,3 @@
+# CryptoAnalyzer 内置规则 SPI 注册示例
+# 取消注释并替换为自定义 Rule 实现类全名即可扩展
+# com.example.MyCustomRule

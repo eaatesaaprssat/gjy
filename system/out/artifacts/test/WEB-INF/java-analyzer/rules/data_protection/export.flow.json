@@ -1,0 +1,54 @@
+{
+  "ID": "JAVA-DATA-EXPORT",
+  "SPEC": "java.securityflow.DataExport",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "数据导出机密性、完整性和下载保护项目基线",
+  "IMPORTS": [
+    "^(javax|jakarta)\\.(servlet|persistence)(\\.|$)",
+    "^org\\.springframework\\.(web|data|jdbc)(\\.|$)",
+    "^java\\.(io|nio|sql)(\\.|$)",
+    "^com\\.fasterxml\\.jackson(\\.|$)",
+    "^org\\.apache\\.(commons\\.csv|poi)(\\.|$)",
+    "^net\\.sf\\.jasperreports(\\.|$)",
+    "^javax\\.crypto(\\.|$)"
+  ],
+  "SENSITIVE": "(?i)(password|secret|token|private.?key|id.?card|identity|mobile|credential|customer|user|report|export|密钥|口令|身份证|导出|报表)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "DATABASE",
+        "api": "(?i)ResultSet.*get|JdbcTemplate.*(query|queryForObject|queryForList)|Repository.*find|EntityManager.*find|Query.*getResult|Session.*(get|find|list)|MongoTemplate.*find|SqlSession.*select",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)Files.*(readAllBytes|readString|readAllLines)|InputStream.*read|ObjectInputStream.*readObject|readValue",
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "NETWORK",
+        "api": "(?i)(getParameter|getHeader|getInputStream|getReader|getBody|bodyToMono)",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "(?i)(Cipher.*doFinal|CipherOutputStream|\\.encrypt)",
+        "argument": 0,
+        "ensures": "exportProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(CSVPrinter.*printRecord|CsvMapper.*writeValue|ObjectMapper.*writeValue|Workbook.*write|JasperExportManager.*exportReport|Files.*(write|writeString)|OutputStream.*write|Writer.*write|ServletOutputStream.*write)",
+        "requires": [
+          "exportProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据导出缺少保护",
+        "message": "数据库、文件或请求数据写入CSV、JSON、Excel、报表或下载响应前未找到加密或签名保护证据"
+      }
+    ]
+  },
+  "RECOMMENDATION": "敏感导出文件使用AEAD或加密容器，并对下载接口执行授权、审计、有效期和防缓存控制；格式转换不等于加密。"
+}

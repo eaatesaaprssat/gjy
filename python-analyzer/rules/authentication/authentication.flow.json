@@ -1,0 +1,71 @@
+{
+  "ID": "PY-AUTHENTICATION",
+  "SPEC": "python.securityflow.IdentityAuthentication",
+  "CATEGORY": "AUTHENTICATION",
+  "STANDARD": "身份鉴别完整性、凭据保护和认证强度项目基线",
+  "MINIMUM_STRENGTH": 2,
+  "IMPORTS": [
+    "^(django\\.(contrib\\.(auth|sessions)|http)|flask_login|fastapi\\.security|jwt|jose|authlib|bcrypt|argon2|passlib|pam|ssl|cryptography)(\\.|$)"
+  ],
+  "EVENTS": {
+    "VERIFIERS": [
+      {
+        "api": "(?i)(authenticate|check_password|bcrypt.*checkpw|argon2.*verify|passlib.*verify)",
+        "factor": "PASSWORD",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(jwt.*decode|jose.*decode|verify_token|verify_signature)",
+        "factor": "SIGNED_TOKEN",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(verify_certificate)",
+        "factor": "CERTIFICATE",
+        "strength": 3,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(verify_otp|verify_totp|check_otp|validate_otp)",
+        "factor": "OTP",
+        "strength": 3,
+        "ensures": "mfaVerified",
+        "resultMustBeChecked": true
+      }
+    ],
+    "SUCCESS": [
+      {
+        "api": "^<operator>\\.assignment$",
+        "argumentPatterns": {
+          "1": "[a-zA-Z_]\\w*\\.session\\[[\"'](?:_auth_user_id|user_id|authenticated|principal)[\"']\\]",
+          "2": "(?!None$|False$).+"
+        }
+      },
+      {
+        "api": "(?i)(login_user|django.*auth.*\\blogin\\b|jwt.*encode|create_access_token)",
+        "minimumStrength": 2,
+        "minimumFactors": 1,
+        "severity": "CRITICAL",
+        "title": "建立身份前缺少可靠鉴别",
+        "message": "Session、Token或登录状态建立前没有可证明的强凭据验证"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(__eq__|compare_digest|equals)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(password|passwd|pwd)",
+      "severity": "CRITICAL",
+      "title": "口令使用明文比较",
+      "message": "口令未使用专用哈希验证",
+      "expected": "check_password/bcrypt/Argon2"
+    }
+  ],
+  "RECOMMENDATION": "认证成功前使用专用口令哈希、证书、签名JWT或OTP；高风险场景要求多因素和短期会话。"
+}

@@ -1,0 +1,74 @@
+{
+  "ID": "CPP-AUTHENTICATION",
+  "SPEC": "cpp.securityflow.IdentityAuthentication",
+  "CATEGORY": "AUTHENTICATION",
+  "STANDARD": "身份鉴别完整性、凭据保护和认证强度项目基线",
+  "MINIMUM_STRENGTH": 2,
+  "IMPORTS": [
+    "(^|/)(security/pam_appl|crypt|shadow|jwt|openssl/(x509|ssl|evp)|sodium)\\.h$"
+  ],
+  "EVENTS": {
+    "VERIFIERS": [
+      {
+        "api": "(?i)(pam_authenticate|crypto_pwhash_str_verify)",
+        "factor": "PASSWORD",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(jwt_verify|jwt_decode.*verify|EVP_DigestVerifyFinal)",
+        "factor": "SIGNED_TOKEN",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(X509_verify_cert|SSL_get_verify_result|X509_check_host)",
+        "factor": "CERTIFICATE",
+        "strength": 3,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(verify_otp|verify_totp|check_otp)",
+        "factor": "OTP",
+        "strength": 3,
+        "ensures": "mfaVerified",
+        "resultMustBeChecked": true
+      }
+    ],
+    "SUCCESS": [
+      {"api":"^session_set$", "argumentPatterns":{"2":"\"(?:user|user_id|principal|authenticated)\"","3":"(?!0$|NULL$|false$).+"}},
+      {
+        "api": "(?i)^(jwt_encode|jwt_sign|create_session|set_authenticated|send_auth_success)$",
+        "minimumStrength": 2,
+        "minimumFactors": 1,
+        "severity": "CRITICAL",
+        "title": "建立身份前缺少可靠鉴别",
+        "message": "Session、Token或认证状态创建前没有可证明的强凭据验证"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(strcmp|strncmp|memcmp)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(password|passwd|pwd)",
+      "severity": "CRITICAL",
+      "title": "口令使用明文比较",
+      "message": "口令通过strcmp/memcmp比较",
+      "expected": "PAM、Argon2、scrypt、PBKDF2或libsodium验证"
+    },
+    {
+      "api": "(?i)(SSL_CTX_set_verify|SSL_set_verify)",
+      "kind": "FORBID_REGEX",
+      "pattern": "SSL_VERIFY_NONE",
+      "severity": "CRITICAL",
+      "title": "客户端证书验证被关闭",
+      "message": "证书身份鉴别配置为SSL_VERIFY_NONE",
+      "expected": "SSL_VERIFY_PEER并检查验证结果"
+    }
+  ],
+  "RECOMMENDATION": "认证成功前使用PAM、专用口令哈希、证书、签名Token或OTP；高风险场景要求多因素和失败限制。"
+}

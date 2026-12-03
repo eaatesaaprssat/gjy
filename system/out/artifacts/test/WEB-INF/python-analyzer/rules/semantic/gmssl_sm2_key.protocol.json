@@ -1,0 +1,21 @@
+{
+  "ID": "PY-SEM-GMSSL-SM2-KEY", "SPEC": "gmssl.Sm2Key", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 35276-2017 5,8-10", "requirements": "私钥256比特；公钥04||X||Y；SM2签名使用SM3及用户ID；加密公钥/解密私钥", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"key": "Sm2Key"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm2Key$", "bind": "return"}], "generate": [{"method": "^generate_key$"}], "importPrivate": [{"method": "^import_encrypted_private_key_info_pem$"}], "importPublic": [{"method": "^import_public_key_info_pem$"}], "exportPrivate": [{"method": "^export_encrypted_private_key_info_pem$"}], "exportPublic": [{"method": "^export_public_key_info_pem$"}], "computeZ": [{"method": "^compute_z$"}], "signDigest": [{"method": "^sign$"}], "verifyDigest": [{"method": "^verify$"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["PRIVATE_READY", "PUBLIC_READY", "PRIVATE_USED", "PUBLIC_USED"], "transitions": [["START", "create", "EMPTY"], ["EMPTY", "generate", "PRIVATE_READY"], ["EMPTY", "importPrivate", "PRIVATE_READY"], ["EMPTY", "importPublic", "PUBLIC_READY"], ["PRIVATE_READY", "exportPrivate", "PRIVATE_READY"], ["PRIVATE_READY", "exportPublic", "PRIVATE_READY"], ["PUBLIC_READY", "exportPublic", "PUBLIC_READY"], ["PRIVATE_READY", "computeZ", "PRIVATE_USED"], ["PUBLIC_READY", "computeZ", "PUBLIC_USED"], ["PRIVATE_READY", "signDigest", "PRIVATE_USED"], ["PRIVATE_READY", "verifyDigest", "PRIVATE_USED"], ["PUBLIC_READY", "verifyDigest", "PUBLIC_USED"], ["PRIVATE_READY", "encrypt", "PRIVATE_USED"], ["PUBLIC_READY", "encrypt", "PUBLIC_USED"], ["PRIVATE_READY", "decrypt", "PRIVATE_USED"], ["PRIVATE_USED", "computeZ", "PRIVATE_USED"], ["PRIVATE_USED", "signDigest", "PRIVATE_USED"], ["PRIVATE_USED", "verifyDigest", "PRIVATE_USED"], ["PRIVATE_USED", "encrypt", "PRIVATE_USED"], ["PRIVATE_USED", "decrypt", "PRIVATE_USED"], ["PUBLIC_USED", "computeZ", "PUBLIC_USED"], ["PUBLIC_USED", "verifyDigest", "PUBLIC_USED"], ["PUBLIC_USED", "encrypt", "PUBLIC_USED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "importPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导入加密SM2私钥必须提供解密口令"},
+    {"event": "exportPrivate", "kind": "argumentNotNone", "argument": 1, "message": "导出SM2私钥必须使用口令加密保护"},
+    {"event": "computeZ", "kind": "argumentMinLength", "argument": 0, "minimum": 1, "message": "SM2用户ID不能为空", "basis": "GB/T 35276-2017 8.1"},
+    {"event": "computeZ", "kind": "argumentMaxLength", "argument": 0, "maximum": 8191, "message": "SM2用户ID不得超过8191字节（ENTL为16比特的ID比特长度）", "basis": "GB/T 35276-2017 8.1"},
+    {"event": "signDigest", "kind": "argumentLength", "argument": 0, "allowed": [32], "message": "Sm2Key.sign仅接受32字节SM3摘要；普通消息应使用Sm2Signature", "basis": "GmSSL-Python API与GB/T 35276-2017 8.2"},
+    {"event": "verifyDigest", "kind": "argumentLength", "argument": 0, "allowed": [32], "message": "Sm2Key.verify的摘要必须为32字节SM3值"}
+  ],
+  "REQUIRES": [],
+  "ENSURES": [
+    {"predicate": "sm2PrivateKey", "arguments": ["this"], "after": ["generate", "importPrivate"], "message": "生成或导入私钥后产生SM2私钥谓词"},
+    {"predicate": "sm2PublicKey", "arguments": ["this"], "after": ["generate", "importPrivate", "importPublic"], "message": "生成密钥对或导入公钥后产生SM2公钥谓词"}
+  ],
+  "NEGATES": [], "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

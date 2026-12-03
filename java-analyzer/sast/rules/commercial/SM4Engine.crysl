@@ -1,0 +1,34 @@
+SPEC org.bouncycastle.crypto.engines.SM4Engine
+
+OBJECTS
+	boolean forEncryption;
+	org.bouncycastle.crypto.CipherParameters params;
+	byte[] input;
+	int inputOffset;
+	byte[] output;
+	int outputOffset;
+
+EVENTS
+	c1: SM4Engine();
+	Con := c1;
+	i1: init(forEncryption, params);
+	Init := i1;
+	p1: processBlock(input, inputOffset, output, outputOffset);
+	Process := p1;
+	r1: reset();
+	Reset := r1;
+
+ORDER
+	Con, (Init, Process+, Reset?)+
+
+CONSTRAINTS
+	inputOffset >= 0;
+	outputOffset >= 0;
+	length[input] >= inputOffset + 16;
+	length[output] >= outputOffset + 16;
+
+REQUIRES
+	generatedGMKeyParameter[params];
+
+ENSURES
+	generatedSM4Engine[this] after Con;

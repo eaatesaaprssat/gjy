@@ -1,0 +1,81 @@
+{
+  "ID": "JAVA-AUTHENTICATION",
+  "SPEC": "java.securityflow.IdentityAuthentication",
+  "CATEGORY": "AUTHENTICATION",
+  "STANDARD": "身份鉴别完整性、凭据保护和认证强度项目基线",
+  "MINIMUM_STRENGTH": 2,
+  "IMPORTS": [
+    "^org\\.springframework\\.security(\\.|$)",
+    "^(javax|jakarta)\\.servlet(\\.|$)",
+    "^io\\.jsonwebtoken(\\.|$)",
+    "^com\\.auth0\\.jwt(\\.|$)",
+    "^java\\.security(\\.|$)",
+    "^java\\.security\\.cert(\\.|$)",
+    "^javax\\.net\\.ssl(\\.|$)"
+  ],
+  "EVENTS": {
+    "VERIFIERS": [
+      {"api":"AuthenticationManager\\.authenticate:", "factor":"PASSWORD", "strength":2, "ensures":"identityVerified"},
+      {
+        "api": "(?i)(PasswordEncoder.*matches|BCrypt.*check|AuthenticationProvider.*authenticate)",
+        "factor": "PASSWORD",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(JwtParser.*parse(SignedClaims|ClaimsJws)|JWTVerifier.*verify|verifyToken)",
+        "factor": "SIGNED_TOKEN",
+        "strength": 2,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(CertPathValidator.*validate|X509.*verify|TrustManager.*checkClientTrusted)",
+        "factor": "CERTIFICATE",
+        "strength": 3,
+        "ensures": "identityVerified",
+        "resultMustBeChecked": true
+      },
+      {
+        "api": "(?i)(verifyOtp|verifyTotp|checkOtp|validateOtp)",
+        "factor": "OTP",
+        "strength": 3,
+        "ensures": "mfaVerified",
+        "resultMustBeChecked": true
+      }
+    ],
+    "SUCCESS": [
+      {"api": "^(javax|jakarta)\\.servlet\\.http\\.HttpSession\\.setAttribute:", "argumentPatterns": {"1":"\"(?:user|user_id|principal|authenticated|SPRING_SECURITY_CONTEXT)\"","2":"(?!false$|null$).+"}},
+      {
+        "api": "(?i)(createToken|generateToken|signWith|setAuthentication|createSession)",
+        "minimumStrength": 2,
+        "minimumFactors": 1,
+        "severity": "CRITICAL",
+        "title": "建立身份前缺少可靠鉴别",
+        "message": "Session、Token或安全上下文创建前没有可证明的强凭据验证"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?i)(equals|contentEquals|compareTo)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(password|passwd|pwd)",
+      "severity": "CRITICAL",
+      "title": "口令使用明文比较",
+      "message": "口令通过字符串比较而不是专用口令哈希验证",
+      "expected": "PasswordEncoder.matches/bcrypt/Argon2"
+    },
+    {
+      "api": "(?i)(JwtParser|JWTVerifier|parseToken|decode)",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(alg.?none|withoutVerification|verify.?false)",
+      "severity": "CRITICAL",
+      "title": "JWT签名验证被关闭",
+      "message": "JWT允许none或未验证签名",
+      "expected": "固定允许算法并验证签名、exp、iss、aud"
+    }
+  ],
+  "RECOMMENDATION": "认证成功前执行专用口令哈希、证书、签名JWT或OTP验证；高风险操作配置多因素认证、失败限制和短期会话。"
+}

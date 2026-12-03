@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/mvc
+        http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <!-- 1. 扫描控制器、服务、Mapper 接口（核心：确保包路径和你的代码一致） -->
+    <context:component-scan base-package="com.controller,com.service,com.mapper" />
+
+    <!-- 2. 开启 Spring MVC 注解驱动（支持 @GetMapping/@Controller 等） -->
+    <mvc:annotation-driven />
+
+    <!-- 3. 视图解析器（匹配 JSP 路径：/WEB-INF/view/dashboard.jsp） -->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/view/" />
+        <property name="suffix" value=".jsp" />
+    </bean>
+
+    <!-- 4. 放行静态资源（JS/CSS/图片，避免被 Spring 拦截） -->
+    <mvc:default-servlet-handler />
+
+    <!-- 5. MyBatis 整合 Spring（关键：数据源 + SqlSessionFactory） -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
+        <property name="url" value="jdbc:mysql://localhost:3306/mysql_study?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai" />
+        <property name="username" value="root" /> <!-- 替换为你的 MySQL 用户名 -->
+        <property name="password" value="123456" /> <!-- 替换为你的 MySQL 密码 -->
+    </bean>
+
+    <!-- 配置 SqlSessionFactory（MyBatis 核心） -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource" />
+        <!-- 指向你的 MyBatis 核心配置文件 -->
+        <property name="configLocation" value="classpath:mybatis-config.xml" />
+    </bean>
+
+    <!-- 扫描 Mapper 接口（自动生成实现类） -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="com.mapper" />
+        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory" />
+    </bean>
+
+</beans>

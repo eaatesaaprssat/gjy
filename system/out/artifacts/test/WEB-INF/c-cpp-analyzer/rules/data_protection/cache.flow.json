@@ -1,0 +1,71 @@
+{
+  "ID": "CPP-DATA-CACHE",
+  "SPEC": "cpp.securityflow.DataInCache",
+  "CATEGORY": "DATA_PROTECTION",
+  "STANDARD": "缓存数据机密性、完整性和最小驻留项目基线",
+  "IMPORTS": [
+    "(^|/)(sys/socket|winsock2|stdio|unistd|sqlite3|mysql|libpq-fe|hiredis|libmemcached/memcached|memcached|apr_memcache)\\.h(pp)?$",
+    "^(boost/.*|Poco/.*|QtCore/QCache|folly/.*|rocksdb/.*)$",
+    "(^|/)(openssl/(evp|aes|hmac)|sodium)\\.h$"
+  ],
+  "SENSITIVE": "(?i)(password|passwd|secret|token|private.?key|id.?card|identity|mobile|credential|session|密钥|口令|身份证)",
+  "EVENTS": {
+    "SOURCES": [
+      {
+        "origin": "NETWORK",
+        "api": "(?i)^(recv|recvfrom|recvmsg|SSL_read|BIO_read)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(fread|fgets)\\b",
+        "argument": 0,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "FILE",
+        "api": "(?i)^(read|pread)\\b",
+        "argument": 1,
+        "ensures": "sensitive"
+      },
+      {
+        "origin": "DATABASE",
+        "api": "(?i)(sqlite3_column_|mysql_fetch_row|PQgetvalue|bson_iter_|SQLGetData)",
+        "ensures": "sensitive"
+      }
+    ],
+    "PROTECTORS": [
+      {
+        "api": "^EVP_EncryptUpdate$",
+        "inputArgumentIndex": 4,
+        "outputArgumentIndex": 2,
+        "ensures": "cacheProtected"
+      },
+      {
+        "api": "^crypto_secretbox_easy$",
+        "inputArgumentIndex": 2,
+        "outputArgumentIndex": 1,
+        "ensures": "cacheProtected"
+      },
+      {
+        "api": "^crypto_aead_(chacha20poly1305_ietf|xchacha20poly1305_ietf|aes256gcm)_encrypt$",
+        "inputArgumentIndex": 3,
+        "outputArgumentIndex": 1,
+        "ensures": "cacheProtected"
+      }
+    ],
+    "SINKS": [
+      {
+        "api": "(?i)(redisCommand|redisvCommand|memcached_(set|add|replace|append|prepend)|apr_memcache_set|QCache.*insert|Poco.*Cache.*(add|update)|EvictingCacheMap.*set|rocksdb.*Put)",
+        "requires": [
+          "cacheProtected"
+        ],
+        "severity": "HIGH",
+        "title": "敏感数据可能以明文进入缓存",
+        "message": "Joern数据流未证明敏感数据写入Redis、Memcached、本地内存或嵌入式缓存前已经加密"
+      }
+    ]
+  },
+  "RECOMMENDATION": "缓存敏感值前使用AEAD或KMS保护，并配置TTL、容量上限和安全清理；二进制序列化不能替代加密。"
+}

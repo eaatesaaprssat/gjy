@@ -1,0 +1,40 @@
+SPEC javax.net.ssl.KeyManagerFactory
+
+OBJECTS
+	java.lang.String providerName;
+	java.security.Provider providerObject;
+	char[] password;
+	java.lang.String algorithm;
+	java.security.KeyStore keyStore;
+	javax.net.ssl.ManagerFactoryParameters params;
+	javax.net.ssl.KeyManager[] keyManager;
+	
+EVENTS 
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, providerName);
+	g3: getInstance(algorithm, providerObject);
+	Get := g1 | g2 | g3;
+
+	i1: init(keyStore, password);
+	i2: init(params);
+	Init := i1 | i2;
+	
+	gkm1: keyManager = getKeyManagers();
+	GetKeyMng := gkm1;
+			
+ORDER
+	Get, Init, GetKeyMng?
+
+CONSTRAINTS
+	neverTypeOf[password, java.lang.String];
+	notHardCoded[password];
+	algorithm in {"PKIX", "SunX509", "X509", "X.509"};
+	callTo[g2] && providerName in {"BC"} => algorithm in {"PKIX", "X509", "X.509"};
+
+REQUIRES
+	generatedKeyStore[keyStore];
+	generatedManagerFactoryParameters[params];
+	
+ENSURES
+	generatedKeyManager[this] after Init;
+	generatedKeyManagers[keyManager] after GetKeyMng;

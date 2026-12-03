@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-OAEP", "SPEC": "Crypto.Cipher.PKCS1_OAEP", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"cipher": "PKCS1OAEP_Cipher"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Cipher\\.PKCS1_OAEP\\.new$", "bind": "return"}], "encrypt": [{"method": "^encrypt$"}], "decrypt": [{"method": "^decrypt$"}]},
+  "ORDER": {"start": "START", "accepting": ["READY", "USED"], "transitions": [["START", "create", "READY"], ["READY", "encrypt", "USED"], ["READY", "decrypt", "USED"], ["USED", "encrypt", "USED"], ["USED", "decrypt", "USED"]], "reportIncomplete": false},
+  "CONSTRAINTS": [{"event": "create", "kind": "argumentSourceAllowedContains", "argument": 1, "keyword": "hashAlgo", "values": ["SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"], "disallowed": ["MD5", "SHA1"], "message": "RSA-OAEP必须显式使用SHA-256及以上白名单哈希"}],
+  "REQUIRES": ["加密使用公钥，解密使用私钥；明文长度不得超过OAEP上限"], "ENSURES": ["rsaOaepOperation"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/cipher/oaep.html"
+}

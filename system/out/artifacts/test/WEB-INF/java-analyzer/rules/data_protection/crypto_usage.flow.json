@@ -1,0 +1,52 @@
+{
+  "ID": "JAVA-CRYPTO-USAGE",
+  "SPEC": "JAVA.CryptoUsage",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^(?:java\\.util|java\\.lang|java\\.security|javax\\.crypto|org\\.bouncycastle)(?:\\.|$)"
+  ],
+  "EVENTS": {
+    "CHECKED": [
+      {
+        "api": "^java\\.(?:util\\.(?:Random|SplittableRandom|concurrent\\.ThreadLocalRandom)\\.next\\w*|lang\\.Math\\.random):"
+      },
+      {
+        "api": "^java\\.security\\.MessageDigest\\.(?:digest|update):"
+      },
+      {
+        "api": "^<operator>\\.assignment$"
+      }
+    ]
+  },
+  "CONSTRAINTS": [
+    {
+      "kind": "FORBIDDEN_CALL",
+      "api": "^java\\.(?:util\\.(?:Random|SplittableRandom|concurrent\\.ThreadLocalRandom)\\.next\\w*|lang\\.Math\\.random):",
+      "title": "项目禁止使用非密码学随机源",
+      "message": "项目禁止使用非密码学随机源"
+    },
+    {
+      "kind": "PASSWORD_DIGEST",
+      "api": "^java\\.security\\.MessageDigest\\.(?:digest|update):",
+      "title": "口令直接进入普通摘要，应使用专用口令哈希",
+      "message": "口令直接进入普通摘要，应使用专用口令哈希",
+      "argument": 1,
+      "passwordExpression": "(?:\\([\\w\\s*]+\\)\\s*)?(?:\\w+(?:\\.|->))*(?:password|passwd|pwd|passphrase|userPassword)(?:\\.getBytes\\([^()]*\\))?"
+    },
+    {
+      "kind": "CONSTANT_FIELD_WRITE",
+      "api": "^<operator>\\.assignment$",
+      "title": "密钥或 IV 字段被赋予常量，需核对使用前是否安全初始化",
+      "message": "密钥或 IV 字段被赋予常量，需核对使用前是否安全初始化",
+      "field": "(?:\\w+\\.)+(?:key|secretKey|aesKey|sm4Key|iv|nonce)",
+      "constant": "\"(?:[^\"\\\\]|\\\\.)*\"|new\\s+byte\\s*\\[\\s*\\d+\\s*\\]",
+      "severity": "MEDIUM"
+    }
+  ],
+  "DOWNGRADE": {
+    "failureCondition": "!\\s*(?:(?:\\w+\\.)*(?:has|supports|isAvailable|providerHas)(?:Sm[234]|Aes|Cipher|Crypto|Provider)(?:Available)?\\s*\\([^()]*\\))",
+    "unprotectedReturn": "return\\s+(?:this\\.)?(?:data|plain(?:text)?|input|payload|message)\\s*;?",
+    "availableCondition": "(?:(?:\\w+\\.)*(?:has|supports|isAvailable|providerHas)(?:Sm[234]|Aes|Cipher|Crypto|Provider)(?:Available)?\\s*\\([^()]*\\))",
+    "weakAlternative": "(?:EVP_(?:aes_\\d+|des|sm4)_ecb\\(\\)|(?:AES|DES)_ecb_encrypt\\(.*\\)|(?:Cipher\\.)?getInstance\\(\"(?:AES|DES|SM4)/ECB/[^\"]+\"(?:,.*)?\\))"
+  }
+}

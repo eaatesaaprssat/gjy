@@ -1,0 +1,46 @@
+{
+  "ID": "PY-JWT-VALIDATION",
+  "SPEC": "python.securityflow.JwtValidation",
+  "CATEGORY": "AUTHENTICATION",
+  "STANDARD": "RFC 8725 JSON Web Token Best Current Practices",
+  "IMPORTS": [
+    "^(jwt|jose|authlib|jwcrypto)(\\.|$)"
+  ],
+  "EVENTS": {
+    "VERIFIERS": [
+      {
+        "api": "(?i)(jwt.*decode|jose.*decode|JWTClaims.*validate|verify_token)",
+        "factor": "SIGNED_TOKEN",
+        "strength": 2
+      }
+    ],
+    "SUCCESS": []
+  },
+  "CONSTRAINTS": [
+    {
+      "api": "(?:jwt(?:\\.py:<module>)?\\.(?:decode|get_unverified_claims))$",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?:algorithms?\\s*=\\s*\\[[^]]*['\"]none['\"]|get_unverified_claims)",
+      "severity": "CRITICAL",
+      "title": "JWT签名未验证",
+      "message": "JWT 允许 none 算法或直接读取未验证 Claims",
+      "expected": "固定可信算法白名单并验证签名"
+    },
+    {
+      "api": "(?:^|[\\\\./])(?:jwt|jose[\\\\./]jwt)(?:\\.py:<module>|)\\.decode(?:_complete)?$",
+      "kind": "FORBID_REGEX",
+      "pattern": "(?i)(verify_(exp|aud|iss|nbf|iat)['\"]?\\s*[:=]\\s*False)",
+      "severity": "HIGH",
+      "title": "JWT关键Claims校验被关闭",
+      "message": "JWT过期时间、受众、签发者或生效时间校验被关闭",
+      "expected": "验证exp、nbf，并按业务固定iss、aud"
+    }
+  ],
+  "RECOMMENDATION": "按照RFC 8725固定算法白名单、验证签名和关键Claims；禁止none、未验证Claims及从Token头选择算法。",
+  "JWT_INPUTS": {
+    "api": "(?:^|[\\\\./])(?:jwt|jose[\\\\./]jwt)(?:\\.py:<module>|)\\.decode(?:_complete)?$",
+    "header": {
+      "api": "(?:^|[\\\\./])jwt(?:\\.py:<module>|)\\.get_unverified_header$"
+    }
+  }
+}

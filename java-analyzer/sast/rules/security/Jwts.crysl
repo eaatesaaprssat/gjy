@@ -1,0 +1,19 @@
+SPEC io.jsonwebtoken.Jwts
+
+OBJECTS
+	io.jsonwebtoken.JwtParserBuilder parserBuilder;
+	io.jsonwebtoken.JwtBuilder jwtBuilder;
+
+EVENTS
+	p1: parserBuilder = parser();
+	ParserFactory := p1;
+
+	b1: jwtBuilder = builder();
+	BuilderFactory := b1;
+
+ORDER
+	(ParserFactory | BuilderFactory)+
+
+ENSURES
+	generatedJwtParserBuilder[parserBuilder] after ParserFactory;
+	generatedJwtBuilder[jwtBuilder] after BuilderFactory;

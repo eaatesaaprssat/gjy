@@ -1,0 +1,28 @@
+RULE CPP-MBEDTLS-AES
+SPEC mbedTLS.mbedtls_aes_context
+LIBRARY mbedTLS
+IMPORT "(^|/)mbedtls/aes\\.h$"
+STANDARD mbedTLS AES API and project whitelist
+POLICY WHITELIST
+START START
+ACCEPT USED FREED
+EVENT create CALL "^mbedtls_aes_init$" BIND receiver RECEIVER 0
+EVENT setKey CALL "^mbedtls_aes_setkey_(enc|dec)$" RECEIVER 0
+EVENT crypt CALL "^mbedtls_aes_crypt_(cbc|ctr|cfb128|ofb)$" RECEIVER 0
+EVENT ecb CALL "^mbedtls_aes_crypt_ecb$" RECEIVER 0
+EVENT free CALL "^mbedtls_aes_free$" RECEIVER 0
+ORDER START create CREATED
+ORDER CREATED setKey READY
+ORDER READY crypt USED
+ORDER USED crypt USED
+ORDER READY ecb USED
+ORDER USED ecb USED
+ORDER READY free FREED
+ORDER USED free FREED
+CONSTRAINT setKey ARG 1 SECURE_SOURCE MESSAGE "AES密钥不得硬编码或来自弱随机数"
+CONSTRAINT setKey ARG 2 ALLOWED "128,192,256" MESSAGE "AES密钥位数只能为128、192或256"
+CONSTRAINT ecb ARG 0 FORBIDDEN MESSAGE "显式调用AES-ECB接口，项目策略禁止用ECB保护业务数据"
+CONSTRAINT create ARG 0 NON_NULL MESSAGE "AES上下文不能为NULL"
+CONSTRAINT setKey ARG 0 NON_NULL MESSAGE "AES上下文不能为NULL"
+CONSTRAINT setKey ARG 1 NON_NULL MESSAGE "AES原始密钥不能为NULL"
+END

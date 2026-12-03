@@ -1,0 +1,56 @@
+SPEC com.auth0.jwt.algorithms.Algorithm
+
+OBJECTS
+	java.lang.String stringSecret;
+	byte[] byteSecret;
+	com.auth0.jwt.algorithms.Algorithm algorithm;
+	com.auth0.jwt.interfaces.RSAKeyProvider rsaProvider;
+	java.security.interfaces.RSAKey rsaKey;
+	com.auth0.jwt.interfaces.ECDSAKeyProvider ecProvider;
+	java.security.interfaces.ECKey ecKey;
+
+FORBIDDEN
+	none();
+
+EVENTS
+	n1: algorithm = none();
+	None := n1;
+
+	h1: algorithm = HMAC256(stringSecret);
+	h2: algorithm = HMAC256(byteSecret);
+	h3: algorithm = HMAC384(stringSecret);
+	h4: algorithm = HMAC384(byteSecret);
+	h5: algorithm = HMAC512(stringSecret);
+	h6: algorithm = HMAC512(byteSecret);
+	Hmac := h1 | h2 | h3 | h4 | h5 | h6;
+
+	r1: algorithm = RSA256(rsaProvider);
+	r2: algorithm = RSA384(rsaProvider);
+	r3: algorithm = RSA512(rsaProvider);
+	r4: algorithm = RSA256(rsaKey);
+	r5: algorithm = RSA384(rsaKey);
+	r6: algorithm = RSA512(rsaKey);
+	Rsa := r1 | r2 | r3 | r4 | r5 | r6;
+
+	e1: algorithm = ECDSA256(ecProvider);
+	e2: algorithm = ECDSA384(ecProvider);
+	e3: algorithm = ECDSA512(ecProvider);
+	e4: algorithm = ECDSA256(ecKey);
+	e5: algorithm = ECDSA384(ecKey);
+	e6: algorithm = ECDSA512(ecKey);
+	Ecdsa := e1 | e2 | e3 | e4 | e5 | e6;
+
+	Create := Hmac | Rsa | Ecdsa;
+
+ORDER
+	Create | None
+
+CONSTRAINTS
+	callTo[Hmac] => notHardCoded[stringSecret];
+	callTo[Hmac] => notHardCoded[byteSecret];
+	callTo[h2] => length[byteSecret] >= 32;
+	callTo[h4] => length[byteSecret] >= 48;
+	callTo[h6] => length[byteSecret] >= 64;
+
+ENSURES
+	approvedJwtAlgorithm[algorithm] after Create;

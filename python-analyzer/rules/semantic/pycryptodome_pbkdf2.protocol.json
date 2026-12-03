@@ -1,0 +1,14 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-PBKDF2", "SPEC": "Crypto.Protocol.KDF.PBKDF2", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"password": "bytes", "salt": "bytes"},
+  "EVENTS": {"derive": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Protocol\\.KDF\\.PBKDF2$", "bind": "call"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "derive", "FINAL"]], "reportIncomplete": false},
+  "CONSTRAINTS": [
+    {"event": "derive", "kind": "argumentMinLength", "argument": 1, "keyword": "salt", "minimum": 16, "message": "PBKDF2盐至少应为16字节"},
+    {"event": "derive", "kind": "secureSource", "argument": 1, "keyword": "salt", "message": "PBKDF2盐应随机生成且不得固定"},
+    {"event": "derive", "kind": "argumentMin", "argument": 3, "keyword": "count", "minimum": 600000, "message": "PBKDF2迭代次数不应低于600000（SHA-256基线）"},
+    {"event": "derive", "kind": "argumentSourceAllowedContains", "argument": 5, "keyword": "hmac_hash_module", "values": ["SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"], "disallowed": ["MD5", "SHA1"], "message": "PBKDF2必须显式使用SHA-256及以上白名单哈希"}
+  ],
+  "REQUIRES": ["每个口令使用独立随机盐"], "ENSURES": ["keyDerived"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/protocol/kdf.html"
+}

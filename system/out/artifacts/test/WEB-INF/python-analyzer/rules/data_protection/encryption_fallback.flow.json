@@ -1,0 +1,16 @@
+{
+  "ID": "PY-CRYPTO-DOWNGRADE",
+  "SPEC": "Python.EncryptionFallback",
+  "CATEGORY": "CRYPTO_USAGE",
+  "IMPORTS": [
+    "^(Crypto|Cryptodome|gmssl)\\."
+  ],
+  "EVENTS": {
+    "ENCRYPT": [
+      {
+        "api": "(?:gmssl\\..*\\.|Crypto\\.Cipher\\..*\\.|Cryptodome\\.Cipher\\..*\\.)(?:encrypt|crypt_cbc|crypt_ecb)"
+      }
+    ]
+  },
+  "AST_POLICY": "FORBID_SAME_PLAINTEXT_ON_EXCEPTION"
+}

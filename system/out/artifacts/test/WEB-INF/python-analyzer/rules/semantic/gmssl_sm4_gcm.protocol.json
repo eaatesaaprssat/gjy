@@ -1,0 +1,22 @@
+{
+  "ID": "PY-SEM-GMSSL-SM4-GCM", "SPEC": "gmssl.Sm4Gcm", "LIBRARY": "GmSSL-Python", "POLICY": "WHITELIST",
+  "SOURCE": {"type": "GB_STANDARD_AND_LIBRARY_API", "standard": "GB/T 32907-2016 4-5仅规定SM4密钥/分组均128比特", "library": "GmSSL-Python Sm4Gcm IV范围与taglen 8..16字节", "url": "https://gmssl.github.io/GmSSL-Python/"},
+  "OBJECTS": {"cipher": "Sm4Gcm", "key": "bytes", "iv": "bytes", "taglen": "int"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(gmssl\\.)?Sm4Gcm$", "bind": "return"}], "update": [{"method": "^update$"}], "finish": [{"method": "^finish$"}]},
+  "ORDER": {"start": "START", "accepting": ["FINAL"], "transitions": [["START", "create", "OPEN"], ["OPEN", "update", "OPEN"], ["OPEN", "finish", "FINAL"]], "reportIncomplete": true},
+  "CONSTRAINTS": [
+    {"event": "create", "kind": "argumentLength", "argument": 0, "allowed": [16], "message": "SM4-GCM密钥必须为16字节"},
+    {"event": "create", "kind": "secureSource", "argument": 0, "message": "SM4-GCM密钥不得硬编码或来自弱随机数"},
+    {"event": "create", "kind": "argumentMinLength", "argument": 1, "minimum": 1, "message": "SM4-GCM IV不得为空，GmSSL推荐12字节"},
+    {"event": "create", "kind": "argumentMaxLength", "argument": 1, "maximum": 64, "message": "GmSSL的SM4-GCM IV不得超过64字节"},
+    {"event": "create", "kind": "secureSource", "argument": 1, "message": "SM4-GCM IV不得固定"},
+    {"event": "create", "kind": "pairNonReuse", "arguments": [0, 1], "message": "SM4-GCM不得复用同一密钥与IV组合"},
+    {"event": "create", "kind": "argumentMin", "argument": 3, "keyword": "taglen", "minimum": 8, "message": "应用安全基线要求SM4-GCM认证标签不得短于8字节"},
+    {"event": "create", "kind": "argumentMax", "argument": 3, "keyword": "taglen", "maximum": 16, "message": "SM4-GCM认证标签不得超过16字节"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 0, "keyword": "key", "message": "gmssl.Sm4Gcm 的 create 参数 key 不能为 None 或缺失"},
+    {"event": "create", "kind": "argumentNotNone", "argument": 1, "keyword": "iv", "message": "gmssl.Sm4Gcm 的 create 参数 iv 不能为 None 或缺失"},
+    {"event": "update", "kind": "argumentNotNone", "argument": 0, "keyword": "data", "message": "gmssl.Sm4Gcm 的 update 参数 data 不能为 None 或缺失"}
+  ],
+  "REQUIRES": [{"event":"update","predicate":"keyConfigured","message":"Update 前同一上下文需要已设置的 key"}, {"event":"update","predicate":"ivConfigured","message":"Update 前同一上下文需要已设置的 iv"}, "推荐12字节IV；解密必须由finish完成标签验证；不得在认证成功前使用明文"], "ENSURES": [{"after":"create","predicate":"keyConfigured","when":{"argument":0,"keyword":"key","provided":true}}, {"after":"create","predicate":"ivConfigured","when":{"argument":1,"keyword":"iv","provided":true}}, "confidentiality", "integrity"],
+  "DOCUMENTATION": "https://gmssl.github.io/GmSSL-Python/"
+}

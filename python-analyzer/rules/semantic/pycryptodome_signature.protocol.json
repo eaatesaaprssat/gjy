@@ -1,0 +1,9 @@
+{
+  "ID": "PY-SEM-PYCRYPTODOME-SIGNATURE", "SPEC": "Crypto.Signature", "LIBRARY": "PyCryptodome",
+  "OBJECTS": {"scheme": "SignatureScheme"},
+  "EVENTS": {"create": [{"api": "(^|\\.)(Crypto|Cryptodome)\\.Signature\\.(pss|pkcs1_15|DSS|eddsa)\\.new$", "bind": "return"}], "sign": [{"method": "^sign$"}], "verify": [{"method": "^verify$"}]},
+  "ORDER": {"start": "START", "accepting": ["USED"], "transitions": [["START", "create", "READY"], ["READY", "sign", "USED"], ["READY", "verify", "USED"], ["USED", "sign", "USED"], ["USED", "verify", "USED"]], "reportIncomplete": true},
+  "CONSTRAINTS": [],
+  "REQUIRES": ["sign输入必须是安全哈希对象；verify失败必须终止处理；RSA签名优先PSS"], "ENSURES": ["signatureCreatedOrVerified"],
+  "DOCUMENTATION": "https://pycryptodome.readthedocs.io/en/latest/src/signature/signature.html"
+}

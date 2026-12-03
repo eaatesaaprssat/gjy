@@ -1,0 +1,28 @@
+SPEC org.bouncycastle.crypto.params.ParametersWithIV
+
+OBJECTS
+	org.bouncycastle.crypto.CipherParameters params;
+	byte[] iv;
+	int ivOffset;
+	int ivLength;
+
+EVENTS
+	c1: ParametersWithIV(params, iv);
+	c2: ParametersWithIV(params, iv, ivOffset, ivLength);
+	Con := c1 | c2;
+
+ORDER
+	Con
+
+CONSTRAINTS
+	callTo[c1] => length[iv] >= 16;
+	callTo[c1] => length[iv] <= 16;
+	ivOffset >= 0;
+	callTo[c2] => ivLength in {16};
+	callTo[c2] => length[iv] >= ivOffset + ivLength;
+
+REQUIRES
+	generatedGMKeyParameter[params];
+
+ENSURES
+	generatedGMParametersWithIV[this] after Con;

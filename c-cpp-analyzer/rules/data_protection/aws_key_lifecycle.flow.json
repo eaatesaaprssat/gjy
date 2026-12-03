@@ -1,0 +1,238 @@
+{
+  "ID": "CPP-AWS-KEY-LIFECYCLE",
+  "SPEC": "AWS KMS C++",
+  "CATEGORY": "KEY_MANAGEMENT",
+  "IMPORTS": [
+    "(^|/)aws/kms/KMSClient\\.h$"
+  ],
+  "RECOMMENDATION": "根据密钥用途补充轮转、受保护备份、恢复验证和退役销毁路径，并核对API结果及外部管理证据；临时会话密钥应采用相应项目策略",
+  "LIFECYCLE": {
+    "required": [
+      "GENERATE",
+      "USE",
+      "ROTATE",
+      "DESTROY"
+    ],
+    "external": [
+      "服务生成的密钥由AWS维护持久性，导入材料需客户单独备份",
+      "异步或运行返回值需核验"
+    ],
+    "knownKeysOnly": false,
+    "requiresState": {
+      "USE": [
+        "ACTIVE"
+      ],
+      "ROTATE_REQUESTED": [
+        "ACTIVE"
+      ],
+      "ROTATION_CONFIGURED": [
+        "ACTIVE"
+      ],
+      "SOFT_DELETED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "PURGE_REQUESTED": [
+        "SOFT_DELETED"
+      ],
+      "CANCEL_DELETION": [
+        "PENDING_DELETION"
+      ],
+      "PENDING_DELETION": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "DESTROY_REQUESTED": [
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "ENABLED": [
+        "DISABLED"
+      ],
+      "RECOVER_REQUESTED": [
+        "SOFT_DELETED"
+      ]
+    },
+    "importedRequires": [
+      "BACKUP",
+      "RESTORE"
+    ],
+    "reimportRestores": true
+  },
+  "KEY_EVENTS": [
+    {
+      "api": "^(?:CreateKey)$",
+      "state": "GENERATE_REQUESTED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "result": true
+    },
+    {
+      "api": "^(?:Encrypt|Decrypt|Sign|GenerateDataKey|GenerateMac)$",
+      "state": "USE",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:EnableKeyRotation)$",
+      "state": "ROTATION_CONFIGURED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:RotateKeyOnDemand)$",
+      "state": "ROTATE_REQUESTED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:DisableKeyRotation)$",
+      "state": "ROTATION_DISABLED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:DisableKey)$",
+      "state": "DISABLED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:EnableKey)$",
+      "state": "ENABLED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:ScheduleKeyDeletion)$",
+      "state": "PENDING_DELETION",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:CancelKeyDeletion)$",
+      "state": "CANCEL_DELETION",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:ImportKeyMaterial)$",
+      "state": "IMPORT_REQUESTED",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    },
+    {
+      "api": "^(?:DeleteImportedKeyMaterial)$",
+      "state": "MATERIAL_ABSENT",
+      "client": 0,
+      "clientTypes": [
+        "Aws.KMS.KMSClient"
+      ],
+      "key": {
+        "requestProperty": "SetKeyId",
+        "argument": 1
+      }
+    }
+  ],
+  "KEY_ACCESSORS": [
+    "GetResult",
+    "GetKeyMetadata",
+    "GetKeyId"
+  ],
+  "DOCUMENTATION": [
+    "https://docs.aws.amazon.com/sdk-for-cpp/latest/api/aws-cpp-sdk-kms/html/class_aws_1_1_k_m_s_1_1_k_m_s_client.html"
+  ],
+  "EVENTS": {
+    "LIFECYCLE": [
+      {
+        "api": "^(?:CreateKey)$"
+      },
+      {
+        "api": "^(?:Encrypt|Decrypt|Sign|GenerateDataKey|GenerateMac)$"
+      },
+      {
+        "api": "^(?:EnableKeyRotation)$"
+      },
+      {
+        "api": "^(?:RotateKeyOnDemand)$"
+      },
+      {
+        "api": "^(?:DisableKeyRotation)$"
+      },
+      {
+        "api": "^(?:DisableKey)$"
+      },
+      {
+        "api": "^(?:EnableKey)$"
+      },
+      {
+        "api": "^(?:ScheduleKeyDeletion)$"
+      },
+      {
+        "api": "^(?:CancelKeyDeletion)$"
+      },
+      {
+        "api": "^(?:ImportKeyMaterial)$"
+      },
+      {
+        "api": "^(?:DeleteImportedKeyMaterial)$"
+      }
+    ]
+  }
+}
